@@ -1354,20 +1354,21 @@
   .official-hint{margin:8px 0 0;text-align:center;font-size:13px;font-weight:700;line-height:1.55;color:#96703f;}
   .official-hint a{color:#e8730c;font-weight:900;text-underline-offset:2px;}
   .lb-plaque{
-    width:fit-content;margin:0 auto;padding:7px 28px 9px;gap:10px;
-    font-size:27px;letter-spacing:.15em;text-indent:.08em;border-radius:999px;
+    width:fit-content;max-width:100%;margin:0 auto;padding:8px 30px 10px;gap:12px;
+    font-size:31px;letter-spacing:.12em;text-indent:.06em;border-radius:999px;
     border:3px solid #f2b705;
-    background:radial-gradient(120% 160% at 50% 0%,#5b3a86 0%,#3d2566 55%,#2a1749 100%);
+    background:radial-gradient(120% 160% at 50% 0%,#4c2a7d 0%,#33195c 55%,#21103f 100%);
     box-shadow:inset 0 0 0 2px rgba(42,23,73,.9),inset 0 0 0 3.5px rgba(242,183,5,.55),
       inset 0 2px 0 rgba(255,255,255,.22),0 8px 18px rgba(74,44,10,.45),0 0 20px rgba(242,183,5,.35);
   }
   .lb-plaque::before,.lb-plaque::after{content:none;}
   .lb-plaque-text{
-    background:linear-gradient(180deg,#fff7d6 0%,#fde68a 38%,#f2b705 72%,#d97706 100%);
+    white-space:nowrap;text-shadow:none; /* 透明金字不能吃舊的深色 text-shadow，會透出變髒 */
+    background:linear-gradient(180deg,#fff8d6 0%,#ffe066 42%,#ffc61a 74%,#ffb300 100%);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 2px 0 rgba(42,20,2,.65));
+    filter:drop-shadow(0 2px 0 rgba(24,12,0,.95)) drop-shadow(0 3px 5px rgba(0,0,0,.55));
   }
-  .lb-lotus{width:24px;height:16px;color:#f9a8d4;}
+  .lb-lotus{width:22px;height:15px;flex:0 0 auto;color:#f9a8d4;}
   .lb-sub{margin:7px 0 1px;color:#a16207;font-size:11.5px;text-shadow:0 1px 0 rgba(255,255,255,.85);}
   .lb-scroll{padding:7px 25px 42px;}
 
@@ -1459,6 +1460,49 @@
   .leaderboard-section .msg-row{padding:8px 12px;margin-bottom:7px;}
   .lb-empty{background:#fff8e6;border:2px dashed #f59e0b;color:#96703f;border-radius:16px;}
 
+
+  /* ===== 排行榜頁籤：正道金色／惡道暗紫紅，配合匾額 ===== */
+  .lb-tabs{display:flex;justify-content:center;gap:8px;margin:6px auto 3px;}
+  .lb-tab{
+    font-family:inherit;font-size:14.5px;font-weight:900;letter-spacing:.34em;text-indent:.34em;
+    padding:4px 20px 5px;border-radius:999px;cursor:pointer;
+    border:2px solid rgba(255,255,255,.85);
+    opacity:.55;filter:saturate(.65);transform:scale(.95);
+    transition:opacity .2s ease,transform .2s ease,filter .2s ease,box-shadow .2s ease;
+  }
+  .lb-tab-good{color:#5a3405;background:linear-gradient(180deg,#fff3c4,#ffd93b 60%,#f5b301);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 3px 8px rgba(180,120,10,.35);}
+  .lb-tab-evil{color:#fecdd3;background:linear-gradient(180deg,#5b1a3a,#3b0f2a 60%,#21103f);border-color:rgba(220,38,38,.55);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.18),0 3px 8px rgba(59,15,42,.45);}
+  .lb-tab.active{opacity:1;filter:none;transform:scale(1);}
+  .lb-tab-good.active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.9),0 0 14px rgba(255,201,59,.75),0 3px 8px rgba(180,120,10,.4);}
+  .lb-tab-evil.active{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.22),0 0 14px rgba(220,38,38,.55),0 3px 8px rgba(59,15,42,.5);}
+  .lb-tab:focus-visible{outline:3px solid rgba(245,158,11,.65);outline-offset:2px;}
+  @media (max-width:900px){
+    .lb-tabs{gap:6px;margin:4px auto 2px;}
+    .lb-tab{font-size:12.5px;padding:3px 16px 4px;border-width:1.5px;}
+  }
+
+  /* ===== 排行榜稱謂標籤：正分金色系／負分暗紅紫黑系 ===== */
+  .tier{font-size:11px;padding:1px 8px;letter-spacing:.06em;}
+  .tier-g0{color:#8a6414;background:#fdf3d7;border-color:#e3c878;}
+  .tier-g1{color:#7c4d18;background:linear-gradient(180deg,#fff3c4,#ffe9a8);border-color:#eab54e;}
+  .tier-g2{color:#6b3f12;background:linear-gradient(180deg,#ffeeb8,#ffd968);border-color:#f0b429;box-shadow:0 1px 5px rgba(240,180,41,.45);}
+  .tier-g3{color:#5a3405;background:linear-gradient(180deg,#fff0b3,#ffc93b);border-color:#d97706;box-shadow:0 1px 6px rgba(217,119,6,.45);}
+  .tier-g4{color:#4a2a04;background:linear-gradient(180deg,#ffe27a,#f5b301);border-color:#b45309;box-shadow:0 0 8px rgba(245,179,1,.55);}
+  .tier-g5{color:#3a2405;background:linear-gradient(180deg,#fff3c4,#f2b705);border-color:#92400e;box-shadow:0 0 10px rgba(242,183,5,.65);}
+  .tier-g6{color:#2e1a00;background:linear-gradient(180deg,#fffbe6,#ffd93b 55%,#f59e0b);border-color:#b45309;letter-spacing:.22em;box-shadow:0 0 13px rgba(255,201,59,.85);}
+  .tier-n1{color:#ffe4e6;background:linear-gradient(180deg,#7f1d2d,#5b1220);border-color:#991b2e;}
+  .tier-n2{color:#ffd7de;background:linear-gradient(180deg,#6d1226,#450a18);border-color:#7f1d2d;}
+  .tier-n3{color:#fbcfe8;background:linear-gradient(180deg,#5b1a3a,#3b0f2a);border-color:#831843;}
+  .tier-n4{color:#e9d5ff;background:linear-gradient(180deg,#4c1d5e,#2e1065);border-color:#6d28d9;}
+  .tier-n5{color:#ddd6fe;background:linear-gradient(180deg,#3b0764,#1e1b2e);border-color:#7c3aed;box-shadow:0 0 8px rgba(124,58,237,.5);}
+  .tier-n6{color:#fecdd3;background:linear-gradient(180deg,#1f1035,#090514);border-color:#dc2626;letter-spacing:.14em;box-shadow:0 0 10px rgba(220,38,38,.5);}
+  .lb-row .pts.neg,.msg-row .pts.neg{color:#b91c1c;}
+  .card .score b.neg{color:#dc2626;text-shadow:0 2.5px 0 #fecdd3;}
+  .chip .val.neg{color:#dc2626;}
+  /* 結算畫面本局稱謂 */
+  .result-title{display:flex;align-items:center;justify-content:center;gap:8px;margin:7px 0 3px;font-size:14px;font-weight:900;color:#96703f;letter-spacing:.1em;}
+  .tier-lg{font-size:16.5px;padding:3px 15px;letter-spacing:.14em;border-width:1.5px;}
+
   /* 手機精簡版：屋簷縮小、前 5 名膠囊列、留言 2 則，文字不溢出 */
   @media (max-width:900px){
     .leaderboard-section{border-radius:24px;}
@@ -1470,8 +1514,8 @@
     .lb-pillar::after{bottom:-7px;height:11px;left:-3px;right:-3px;}
     .lb-head{padding:6px 14px 0;}
     .lb-roof{width:min(198px,82%);margin-bottom:-18px;}
-    .lb-plaque{font-size:18px;padding:4px 19px 5px;gap:7px;border-width:2.5px;}
-    .lb-lotus{width:17px;height:12px;}
+    .lb-plaque{font-size:22px;padding:5px 20px 6px;gap:8px;border-width:2.5px;letter-spacing:.1em;}
+    .lb-lotus{width:16px;height:11px;}
     .lb-scroll{padding:4px 15px 19px;}
     .lb-head-row{font-size:10.5px;padding:1px 8px 2px 11px;letter-spacing:.1em;}
     .lb-head-row .h-player{margin-left:20px;}
@@ -1485,7 +1529,11 @@
     .leaderboard-section .lb-row .crown{width:14px;height:10px;top:-8px;}
     .leaderboard-section .avatar{width:22px;height:22px;font-size:11px;border-width:2px;}
     .leaderboard-section .lb-row .who{font-size:12.5px;}
-    .leaderboard-section .who-sub{display:none;}
+    .leaderboard-section .who-wrap{display:flex;align-items:center;gap:5px;}
+    .leaderboard-section .lb-row .who{flex:0 1 auto;}
+    .leaderboard-section .who-sub{display:flex;margin-top:0;flex:0 0 auto;}
+    .leaderboard-section .lb-row .meta{display:none;}
+    .leaderboard-section .tier{font-size:9.5px;padding:0 6px;}
     .leaderboard-section .lb-row .pts{font-size:13.5px;}
     .leaderboard-section .lb-row .pts-unit{font-size:9px;}
     .mine-badge{left:10px;top:-7px;font-size:9px;padding:0 7px;}
@@ -1504,8 +1552,8 @@
     .lb-pillar{top:70px;bottom:24px;width:8px;}
     .lb-head{padding:5px 10px 0;}
     .lb-roof{width:min(158px,92%);margin-bottom:-15px;}
-    .lb-plaque{font-size:15.5px;padding:3px 15px 4px;gap:6px;}
-    .lb-lotus{width:15px;height:10px;}
+    .lb-plaque{font-size:19px;padding:4px 16px 5px;gap:7px;letter-spacing:.1em;}
+    .lb-lotus{width:14px;height:10px;}
     .lb-scroll{padding:3px 14px 19px;}
     .lb-head-row{font-size:10px;padding:1px 7px 2px 9px;}
     .lb-head-row .h-player{margin-left:12px;}
@@ -1593,6 +1641,7 @@
    </svg>
    <h2 class="lb-plaque"><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg><span class="lb-plaque-text">功德排行榜</span><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg></h2>
    <p class="lb-sub">六道輪迴・功德無量</p>
+   <div class="lb-tabs" role="tablist" aria-label="排行榜頁籤"><button type="button" class="lb-tab lb-tab-good active" data-tab="good" role="tab" aria-selected="true">正道</button><button type="button" class="lb-tab lb-tab-evil" data-tab="evil" role="tab" aria-selected="false">惡道</button></div>
   </div>
   <div class="lb-scroll">
   <div class="lb-cols">
@@ -1614,6 +1663,7 @@
     <button class="close-btn" id="resultCloseBtn" type="button" aria-label="關閉結算視窗">✕</button>
     <img class="face face-sm" id="resultFace" src="assets/mole-pain.svg" alt="地鼠" draggable="false">
     <p class="score">功德總分 <b id="scoreVal">0</b> 分</p>
+    <p class="result-title" id="resultTitle"></p>
     <p class="hits" id="hitsLine"></p>
     <p class="gap-line" id="gapLine"></p>
     <p class="comment" id="commentText"></p>
@@ -1628,6 +1678,7 @@
     </div>
     <button class="start" id="againBtn">再來一局</button>
     <div class="lb-title">功德排行榜 前 10 名</div>
+    <div class="lb-tabs" role="tablist" aria-label="排行榜頁籤"><button type="button" class="lb-tab lb-tab-good active" data-tab="good" role="tab" aria-selected="true">正道</button><button type="button" class="lb-tab lb-tab-evil" data-tab="evil" role="tab" aria-selected="false">惡道</button></div>
     <div class="lb-list"></div>
     <div class="lb-title">最新留言</div>
     <div class="msg-list"></div>
@@ -1716,6 +1767,7 @@ function popValue(el,scale){
 }
 function updateHud(){
   meritVal.textContent=score;
+  meritVal.classList.toggle("neg",score<0);
   comboVal.textContent=combo;
   stageVal.textContent=stage+" / 3";
   targetVal.textContent=STAGES[stage].target?STAGES[stage].target:"全破";
@@ -1999,7 +2051,7 @@ function hitBuddha(hole){
   var penalty=10+(buddhaHits-1)*2; /* 與打地鼠同級距：第1次-10、第2次-12、第3次-14…跨關卡累計遞增 */
   var dbl=isDouble();
   if(dbl) penalty*=2; /* 雙倍時間：扣分也雙倍 */
-  score=Math.max(0,score-penalty);
+  score-=penalty; /* 總分允許負分：佛祖扣分可扣到 0 以下 */
   combo=0;
   updateHud();
   hole.img.src=FACES.buddhaAngry;
@@ -2196,7 +2248,14 @@ function showResult(){
   var key=tierKey(score), pool=COMMENTS[key], idx;
   do{ idx=Math.floor(Math.random()*pool.length); }while(pool.length>1 && idx===lastComment[key]);
   lastComment[key]=idx;
-  document.getElementById("scoreVal").textContent=score;
+  var scoreEl=document.getElementById("scoreVal");
+  scoreEl.textContent=score;
+  scoreEl.classList.toggle("neg",score<0);
+  var rt=document.getElementById("resultTitle");
+  rt.innerHTML="";
+  rt.appendChild(makeEl("span","result-title-label","本局稱謂"));
+  var rtTag=tierTag(score); rtTag.classList.add("tier-lg");
+  rt.appendChild(rtTag);
   document.getElementById("hitsLine").innerHTML=
     "打到第 <b>"+stage+"</b> 階段，敲中地鼠 <b>"+hits+"</b> 次，最高連擊 <b>"+maxCombo+"</b> 連擊"+
     (buddhaHits?"，誤敲佛祖 <b>"+buddhaHits+"</b> 次":"");
@@ -2345,14 +2404,22 @@ function emptyBox(box,text){
   box.innerHTML="";
   box.appendChild(makeEl("div","lb-empty",text));
 }
-/* 修行階位：依分數給稱號，輪迴路上走到哪一站 */
+/* 排行榜稱謂級距（用戶定案）：正分金色系由淺到深，負分暗紅／紫黑系越負越黑 */
 function tierOf(score){
   var n=Number(score)||0;
-  if(n>=1300) return {label:"成佛",cls:"tier-buddha"};
-  if(n>=700) return {label:"菩薩",cls:"tier-bodhi"};
-  if(n>=300) return {label:"羅漢",cls:"tier-arhat"};
-  if(n>=100) return {label:"修行者",cls:"tier-seeker"};
-  return {label:"凡人",cls:"tier-mortal"};
+  if(n>=3000) return {label:"佛祖",cls:"tier-g6"};
+  if(n>=2500) return {label:"菩薩心腸",cls:"tier-g5"};
+  if(n>=2000) return {label:"十八羅漢",cls:"tier-g4"};
+  if(n>=1500) return {label:"小神小仙",cls:"tier-g3"};
+  if(n>=1000) return {label:"普渡眾生",cls:"tier-g2"};
+  if(n>=500)  return {label:"積德行善",cls:"tier-g1"};
+  if(n>=0)    return {label:"良心善存",cls:"tier-g0"};
+  if(n>=-300) return {label:"眼睛業障重",cls:"tier-n1"};
+  if(n>=-600) return {label:"缺德小能手",cls:"tier-n2"};
+  if(n>=-900) return {label:"閻王好朋友",cls:"tier-n3"};
+  if(n>=-1200) return {label:"十世大惡人",cls:"tier-n4"};
+  if(n>-1500)  return {label:"地獄VIP",cls:"tier-n5"}; /* -1500 起即獄界天王 */
+  return {label:"獄界天王",cls:"tier-n6"};
 }
 function tierTag(score){
   var t=tierOf(score);
@@ -2375,12 +2442,22 @@ function crownEl(){
   el.innerHTML='<svg viewBox="0 0 24 17" width="100%" height="100%"><path fill="currentColor" stroke="rgba(90,58,20,.55)" stroke-width="1" d="M2 15 L3.5 5 L8.5 9.5 L12 2.5 L15.5 9.5 L20.5 5 L22 15 Z"/><rect x="2" y="14.6" width="20" height="2.2" rx="1" fill="currentColor"/></svg>';
   return el;
 }
+var boardTab="good"; /* 預設正道榜 */
+var lastLeaderboard=[];
 function renderLeaderboard(lb){
+  lastLeaderboard=lb||[];
+  var rows=lastLeaderboard.filter(function(r){
+    var n=Number(r.score)||0;
+    return boardTab==="evil" ? n<0 : n>=0;
+  }).sort(function(a,b){
+    var x=Number(a.score)||0,y=Number(b.score)||0;
+    return boardTab==="evil" ? (Math.abs(y)-Math.abs(x)) : (y-x);
+  });
   var myName=(nickInput.value||"").trim(); /* 本機記住的暱稱在榜上就紫色高亮 */
   document.querySelectorAll(".lb-list").forEach(function(box){
-    if(!lb.length){ emptyBox(box,"還沒有人上榜，來當第一名！"); return; }
+    if(!rows.length){ emptyBox(box,boardTab==="evil"?"還沒有人墮入惡道，功德無量。":"還沒有人上榜，來當第一名！"); return; }
     box.innerHTML="";
-    lb.slice(0,10).forEach(function(r,i){
+    rows.slice(0,10).forEach(function(r,i){
       var name=r.name||r.nickname||"無名氏";
       var mine=!!myName && String(name).trim()===myName;
       var row=makeEl("div","lb-row"+(i<3?" top"+(i+1):"")+(mine?" mine":"")); /* 前三名金銀銅獎牌 */
@@ -2398,13 +2475,24 @@ function renderLeaderboard(lb){
         "敲中"+(Number(r.hits)||0)+"・"+(Number(r.combo!=null?r.combo:r.maxCombo)||0)+"連擊"));
       whoWrap.appendChild(sub);
       row.appendChild(whoWrap);
-      var pts=makeEl("span","pts",(Number(r.score)||0).toLocaleString("en-US"));
+      var pts=makeEl("span","pts"+((Number(r.score)||0)<0?" neg":""),(Number(r.score)||0).toLocaleString("en-US"));
       pts.appendChild(makeEl("span","pts-unit","分"));
       row.appendChild(pts);
       box.appendChild(row);
     });
   });
 }
+document.querySelectorAll(".lb-tab").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    boardTab=btn.getAttribute("data-tab")==="evil"?"evil":"good";
+    document.querySelectorAll(".lb-tab").forEach(function(b){
+      var on=b.getAttribute("data-tab")===boardTab;
+      b.classList.toggle("active",on);
+      b.setAttribute("aria-selected",on?"true":"false");
+    });
+    renderLeaderboard(lastLeaderboard);
+  });
+});
 function renderMessages(msgs){
   var withMsg=msgs.filter(function(m){ return m && String(m.message||"").trim(); }).slice(0,20);
   document.querySelectorAll(".msg-list").forEach(function(box){
@@ -2418,7 +2506,7 @@ function renderMessages(msgs){
       head.appendChild(avatarEl(name));
       head.appendChild(escText(makeEl("span","who"),name));
       head.appendChild(tierTag(m.score));
-      head.appendChild(makeEl("span","pts",(Number(m.score)||0).toLocaleString("en-US")+" 分"));
+      head.appendChild(makeEl("span","pts"+((Number(m.score)||0)<0?" neg":""),(Number(m.score)||0).toLocaleString("en-US")+" 分"));
       row.appendChild(head);
       var txt=makeEl("div","msg-text");
       txt.appendChild(document.createTextNode(String(m.message)+" "));
@@ -2467,7 +2555,7 @@ function submitScore(){
     submitStatus.classList.add("err"); nickInput.focus(); return;
   }
   try{ localStorage.setItem("whackNickname",name); }catch(e){}
-  var payload={name:name,nickname:name,score:Math.max(0,score),hits:hits,combo:maxCombo,maxCombo:maxCombo,message:message};
+  var payload={name:name,nickname:name,score:score /* 負分照樣送出上榜 */,hits:hits,combo:maxCombo,maxCombo:maxCombo,message:message};
   submitBtn.disabled=true; submitBtn.textContent="送出中…";
   submitStatus.textContent=""; submitStatus.classList.remove("err");
   /* text/plain 為簡單請求，不觸發 CORS 預檢；Apps Script 端照樣 JSON.parse。
