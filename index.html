@@ -756,9 +756,16 @@
     padding:18px 18px calc(44px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
   .overlay.show{display:flex;}
+  /* 彈窗外殼：不捲動的定位容器，✕ 固定在它右上角，
+     卡片內容捲動時 ✕ 不跟著捲走、不被內容遮住 */
+  .card-shell{
+    position:relative;display:flex;
+    width:min(440px,100%);max-height:calc(var(--app-h) * 0.92);
+    animation:cardIn .38s var(--ease-pop);
+  }
   .card{
-    position:relative;
-    width:min(440px,100%);max-height:calc(var(--app-h) * 0.92);overflow:auto;text-align:center;
+    position:relative;flex:1 1 auto;min-width:0;min-height:0;
+    width:100%;max-height:calc(var(--app-h) * 0.92);overflow:auto;text-align:center;
     touch-action:pan-y;overscroll-behavior:contain;
     background:
       radial-gradient(120% 34% at 50% 0%, rgba(217,169,79,.16) 0%, transparent 60%),
@@ -767,16 +774,16 @@
     border:1.5px solid rgba(217,169,79,.55);
     border-radius:26px;padding:20px 20px 24px;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 28px 64px rgba(16,40,22,.6);
-    animation:cardIn .38s var(--ease-pop);
     scrollbar-width:thin;scrollbar-color:rgba(217,169,79,.5) transparent;
   }
   @keyframes cardIn{
     from{transform:translateY(28px) scale(.92);opacity:0;}
     to{transform:translateY(0) scale(1);opacity:1;}
   }
-  /* 彈窗右上角 ✕：44px 觸控範圍，浮在卡片內容之上（槌子 pointer-events:none 不擋） */
+  /* 彈窗右上角 ✕：固定在 .card-shell（捲動區外）右上角，z-index 最高，
+     捲動結算／晉級內容時不跟著捲走；44px 觸控範圍（槌子 pointer-events:none 不擋） */
   .close-btn{
-    position:absolute;top:10px;right:10px;z-index:5;
+    position:absolute;top:10px;right:10px;z-index:30;
     width:44px;height:44px;min-width:44px;min-height:44px;
     display:flex;align-items:center;justify-content:center;
     font:inherit;font-size:22px;font-weight:900;line-height:1;color:var(--gold2);
@@ -972,7 +979,7 @@
     body::before,body::after{transition:none;}
     .mole,.bubble,.toast,.double-badge,.ink-badge{transition:none;}
     .hole.up .mole,.hole.hit .mole,.hole.mock .mole,.hole.buddha.hit .mole,
-    .card,.lb-row,.msg-row{animation:none;}
+    .card,.card-shell,.lb-row,.msg-row{animation:none;}
     .plus.go,.ink-splash.go i,.board.hurt::after{animation-duration:.01s;}
   }
 
@@ -1501,6 +1508,9 @@
   .lb-row .pts.neg,.msg-row .pts.neg{color:#b91c1c;}
   .card .score b.neg{color:#dc2626;text-shadow:0 2.5px 0 #fecdd3;}
   .chip .val.neg{color:#dc2626;}
+  /* 晉級目標是「絕對值/門檻」進度（如 250/300），字數較多縮一階不溢出膠囊 */
+  #targetVal{font-size:16.5px;white-space:nowrap;}
+  @media (max-width:900px){ #targetVal{font-size:14.5px;} }
 
   /* ===== 結算英雄舞台：3D 整身稱謂角色＋正／惡道特效 ===== */
   .result-hero{position:relative;height:318px;border-radius:24px;overflow:hidden;margin:-8px -8px 8px;isolation:isolate;
@@ -1702,7 +1712,7 @@
     <div class="chip" id="timeChip"><div class="label">剩餘時間</div><div class="val" id="timeVal">18</div></div>
     <div class="chip"><div class="label">功德總分</div><div class="val" id="meritVal">0</div></div>
     <div class="chip" id="comboChip"><div class="label">目前連擊</div><div class="val" id="comboVal">0</div></div>
-    <div class="chip"><div class="label">晉級目標</div><div class="val" id="targetVal">300</div></div>
+    <div class="chip"><div class="label">晉級目標</div><div class="val" id="targetVal">0/300</div></div>
   </div>
   <div class="bar"><i id="timeBar"></i></div>
 
@@ -1782,8 +1792,9 @@
 </div>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="結算">
-  <div class="card">
+  <div class="card-shell">
     <button class="close-btn" id="resultCloseBtn" type="button" aria-label="關閉結算視窗">✕</button>
+  <div class="card">
     <div class="result-hero good" id="resultHero">
       <div class="hero-rays" aria-hidden="true"></div>
       <div class="hero-glow" aria-hidden="true"></div>
@@ -1815,17 +1826,20 @@
     <div class="lb-title">最新留言</div>
     <div class="msg-list"></div>
   </div>
+  </div>
 </div>
 
 
 <div class="overlay" id="stageOverlay" role="dialog" aria-modal="true" aria-label="晉級">
-  <div class="card">
+  <div class="card-shell">
     <button class="close-btn" id="stageCloseBtn" type="button" aria-label="關閉並進入下一階段">✕</button>
-    <img class="face" src="assets/buddha-relieved.svg" alt="佛祖欣慰臉" draggable="false">
+  <div class="card">
+    <img class="face" id="stageClearFace" src="assets/buddha-relieved.svg" alt="佛祖欣慰臉" draggable="false">
     <h2 id="stageClearTitle">晉級第二階段！</h2>
     <p class="score" id="stageClearScore"></p>
     <p class="stage-desc" id="stageClearDesc"></p>
     <button class="start" id="nextStageBtn">進入第二階段</button>
+  </div>
   </div>
 </div>
 
@@ -1850,7 +1864,7 @@ var board=document.getElementById("board");
 var holes=[];
 for(var i=0;i<16;i++){
   var h=document.createElement("div"); h.className="hole"; h.dataset.idx=i; h.setAttribute("role","button"); h.setAttribute("aria-label","洞口 "+(i+1)); h.tabIndex=0;
-  h.innerHTML='<img class="mound-img open-back" src="assets/mound-open.svg" alt="" draggable="false"><div class="clip"><img class="mole" alt="地鼠" draggable="false"></div><img class="mound-img open-front" src="assets/mound-open.svg" alt="" draggable="false"><img class="mound-img closed" src="assets/mound-closed.svg" alt="" draggable="false"><div class="bubble"></div><div class="plus">功德 +10</div><div class="bell"></div>';
+  h.innerHTML='<img class="mound-img open-back" src="assets/mound-open.svg" alt="" draggable="false"><div class="clip"><img class="mole" alt="地鼠" draggable="false"></div><img class="mound-img open-front" src="assets/mound-open.svg" alt="" draggable="false"><img class="mound-img closed" src="assets/mound-closed.svg" alt="" draggable="false"><div class="bubble"></div><div class="plus">功德 +15</div><div class="bell"></div>';
   board.appendChild(h);
   holes.push({el:h, img:h.querySelector(".mole"), bubble:h.querySelector(".bubble"), plus:h.querySelector(".plus"), bell:h.querySelector(".bell"), state:"idle", kind:null, timers:[]});
 }
@@ -1867,12 +1881,12 @@ var ITEM_STAY_MS=1200;              /* 木魚／墨汁瓶停留 */
 var INK_MS=2000, DOUBLE_MS=3000, BELL_MS=1000;
 var MOCK_MS=200, RELIEVED_MS=420;   /* 嘲諷／佛祖欣慰臉停留 */
 var ANGRY_MS=650, HIT_MS=260, ITEM_HIT_MS=420;
-var BUDDHA_RATIO={2:0.30,3:0.45};   /* 佛祖目標占比（第二階段約 7:3、第三階段約 5.5:4.5） */
+var BUDDHA_RATIO={1:0.50,2:0.30,3:0.45};   /* 佛祖目標占比（第一階段約 5:5、第二階段約 7:3、第三階段約 5.5:4.5） */
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
 function randInt(n){ return Math.floor(Math.random()*n); }
 var playing=false, stage=1, hits=0, score=0, combo=0, maxCombo=0;
 var buddhaHits=0, stageStart=0, rafId=0, spawnTimer=0, lastComment={};
-var stageMoleSpawns=0, stageBuddhaSpawns=0; /* 本階段已生成的地鼠／佛祖次數，用來把比例拉回約 1:1 */
+var stageMoleSpawns=0, stageBuddhaSpawns=0; /* 本階段已生成的地鼠／佛祖次數，用來把比例拉回各階段目標占比 */
 var driftTime=0, lastFrame=0, toastTimer=0;
 var doubleUntil=0, bellUntil=0, bellTimer=0, bellHideTimer=0, bellHole=null, fishTimers=[], gridDX=0, gridDY=0;
 var inkUntil=0, inkTimers=[]; /* 墨汁模式結束時間與墨汁瓶排程 */
@@ -1902,7 +1916,10 @@ function updateHud(){
   meritVal.classList.toggle("neg",score<0);
   comboVal.textContent=combo;
   stageVal.textContent=stage+" / 3";
-  targetVal.textContent=STAGES[stage].target?STAGES[stage].target:"全破";
+  /* 晉級目標顯示絕對值進度：正分往功德、負分往惡道，|總分| 達標皆晉級 */
+  var tgt=STAGES[stage].target;
+  targetVal.textContent=tgt?Math.min(Math.abs(score),tgt)+"/"+tgt:"全破";
+  targetVal.classList.toggle("neg",score<0);
   comboChip.classList.toggle("combo-hot",combo>=5);
   /* 分數變動輕跳、連擊越高跳越大（純 transform，不影響判定） */
   if(score!==prevScore){ popValue(meritVal,1.16); prevScore=score; }
@@ -2029,10 +2046,12 @@ function flashHurt(){
   setTimeout(function(){ board.classList.remove("hurt"); },420);
 }
 
-/* 統一生成角色：第一階段全是地鼠；第二階段佛祖約 30%（地鼠:佛祖約 7:3），
-   第三階段佛祖約 45%（約 5.5:4.5）。
+/* 統一生成角色：第一階段佛祖約 50%（地鼠:佛祖約 5:5，讓負分從第一關就能累計），
+   第二階段佛祖約 30%（約 7:3），第三階段佛祖約 45%（約 5.5:4.5）；
+   三階段破土、表情與扣分規則相同，晉級以累計總分絕對值判定（正負路線皆可通關）。
    同時在場總數上限前段 3、後段 4（木魚獨立不算），16 洞不空場。
-   佛祖同時最多第二階段 2 個、第三階段 3 個，且場上沒有地鼠時不讓佛祖佔掉最後一個位置，
+   佛祖同時最多第一、三階段 3 個、第二階段 2 個（第一關上限 3 才撐得起約 5 成占比），
+   且場上沒有地鼠時不讓佛祖佔掉最後一個位置，
    下一個必定是地鼠，避免全佛祖沒得打的死局；
    強制生成造成的偏差，用本階段已生成次數與目標比例的差額調整機率補回來。 */
 function spawnCharacter(){
@@ -2048,7 +2067,7 @@ function spawnCharacter(){
   var idle=holes.filter(function(h){return h.state==="idle";});
   if(idle.length && active.length<maxUp){
     var wantBuddha=false;
-    if(stage>=2 && buddhaUp<(stage===3?3:2) && stageMoleSpawns+stageBuddhaSpawns>0 &&
+    if(buddhaUp<(stage===2?2:3) && stageMoleSpawns+stageBuddhaSpawns>0 &&
        !(moleUp===0 && active.length>=maxUp-1)){
       var q=BUDDHA_RATIO[stage]; /* 佛祖目標占比 */
       var deficit=(q/(1-q))*stageMoleSpawns-stageBuddhaSpawns; /* 佛祖落後越多，下一個越容易是佛祖 */
@@ -2180,7 +2199,7 @@ function hitBuddha(hole){
   clearHole(hole);
   hole.state="angry";
   buddhaHits++;
-  var penalty=10+(buddhaHits-1)*2; /* 與打地鼠同級距：第1次-10、第2次-12、第3次-14…跨關卡累計遞增 */
+  var penalty=15+(buddhaHits-1)*2; /* 與打地鼠同級距：第1次-15、第2次-17、第3次-19…整局跨關卡累計遞增，木魚雙倍照乘 */
   var dbl=isDouble();
   if(dbl) penalty*=2; /* 雙倍時間：扣分也雙倍 */
   score-=penalty; /* 總分允許負分：佛祖扣分可扣到 0 以下 */
@@ -2219,7 +2238,7 @@ function hitMole(hole){
   hits++;
   combo++;
   if(combo>maxCombo) maxCombo=combo;
-  var gained=10+(combo-1)*2; /* 第 n 連擊得分 = 10+(n-1)*2，無上限 */
+  var gained=15+(combo-1)*2; /* 第 n 連擊得分 = 15+(n-1)*2（15、17、19…），無上限，木魚雙倍照乘 */
   var dbl=isDouble();
   if(dbl) gained*=2; /* 雙倍時間：連擊得分 ×2 */
   score+=gained;
@@ -2359,17 +2378,29 @@ function stopStage(){
 
 function endStage(){
   stopStage();
-  if(stage===1&&score>=300){ showStageClear(2); return; }
-  if(stage===2&&score>=700){ showStageClear(3); return; }
+  /* 通關以累計總分絕對值判定：第一關 |總分|>=300、第二關 |累計總分|>=700，
+     負分（惡道）路線也能通關，三階段累計惡道分 */
+  if(stage<3&&Math.abs(score)>=STAGES[stage].target){ showStageClear(stage+1); return; }
   showResult();
 }
 
 function showStageClear(next){
-  document.getElementById("stageClearTitle").textContent="晉級第 "+next+" 階段！";
-  document.getElementById("stageClearScore").innerHTML="目前功德總分 <b>"+score+"</b> 分";
-  document.getElementById("stageClearDesc").innerHTML=next===2
-    ? "第二階段 18 秒：<b>16 個洞口會漂移移動</b>，冒出來的約三成是<b>佛祖</b>，看清楚再敲！<br>打到佛祖扣 10 分起、每多打一次多扣 2 分（10、12、14…），連擊歸零；不打他，他會欣慰地縮回去。<br><b>墨汁瓶</b>會出現 1~3 次：點到後 2 秒內地鼠與佛祖全變<b>黑色剪影</b>，分不清誰是誰！<br>總分達 <b>700 分</b>晉級第三階段。"
-    : "第三階段 18 秒：<b>外圍 12 個洞順時針旋轉</b>、<b>中央 4 個洞逆時針旋轉</b>，佛祖更常出現，冒出來的近一半是佛祖。<br><b>木魚</b>只出現 1~3 次：敲到後 3 秒內得分與扣分都<b>雙倍</b>。<br><b>金鐘罩</b>會隨機罩住 16 個洞其中任意 1 個閃爍 1 秒，跟著該洞一起移動，罩著時點它完全無效、不斷連擊。<br><b>墨汁瓶</b>也會出現 1~3 次，點到一樣 2 秒全場剪影。<br>這是最後一關，功德能賺多少就賺多少！";
+  var evil=score<0; /* 負分晉級＝墮入惡道路線，文案與佛祖表情配合 */
+  var face=document.getElementById("stageClearFace");
+  face.src=evil?FACES.buddhaAngry:FACES.buddhaRelieved;
+  face.alt=evil?"佛祖生氣臉":"佛祖欣慰臉";
+  document.getElementById("stageClearTitle").textContent=evil
+    ? "墮入惡道，晉級第 "+next+" 階段！"
+    : "晉級第 "+next+" 階段！";
+  document.getElementById("stageClearScore").innerHTML=evil
+    ? "目前業障總分 <b class=\"neg\">"+score+"</b> 分（絕對值 "+Math.abs(score)+"）"
+    : "目前功德總分 <b>"+score+"</b> 分";
+  document.getElementById("stageClearDesc").innerHTML=
+    (evil?"你敲佛祖敲到業障纏身，<b>墮入惡道</b>了——但惡道也有惡道的修行，負分照樣晉級，繼續累計你的惡道分吧！<br>":"")
+    +(next===2
+    ? "第二階段 18 秒：<b>16 個洞口會漂移移動</b>，冒出來的約三成是<b>佛祖</b>，看清楚再敲！<br>打到佛祖扣 15 分起、每多打一次多扣 2 分（15、17、19…），連擊歸零；不打他，他會欣慰地縮回去。<br><b>墨汁瓶</b>會出現 1~3 次：點到後 2 秒內地鼠與佛祖全變<b>黑色剪影</b>，分不清誰是誰！<br>累計總分絕對值達 <b>700 分</b>（正負皆可）晉級第三階段。"
+    : "第三階段 18 秒：<b>外圍 12 個洞順時針旋轉</b>、<b>中央 4 個洞逆時針旋轉</b>，佛祖更常出現，冒出來的近一半是佛祖。<br><b>木魚</b>只出現 1~3 次：敲到後 3 秒內得分與扣分都<b>雙倍</b>。<br><b>金鐘罩</b>會隨機罩住 16 個洞其中任意 1 個閃爍 1 秒，跟著該洞一起移動，罩著時點它完全無效、不斷連擊。<br><b>墨汁瓶</b>也會出現 1~3 次，點到一樣 2 秒全場剪影。<br>"
+      +(evil?"這是最後一關，惡道分能累多少就累多少，目標<b>獄界天王</b>！":"這是最後一關，功德能賺多少就賺多少！"));
   document.getElementById("nextStageBtn").textContent="進入第 "+next+" 階段";
   setScrollLock(true);
   stageOverlay.classList.add("show");
@@ -2397,9 +2428,9 @@ function showResult(){
     "打到第 <b>"+stage+"</b> 階段，敲中地鼠 <b>"+hits+"</b> 次，最高連擊 <b>"+maxCombo+"</b> 連擊"+
     (buddhaHits?"，誤敲佛祖 <b>"+buddhaHits+"</b> 次":"");
   var gap=document.getElementById("gapLine");
-  if(stage===1&&score<300) gap.textContent="差 "+(300-score)+" 分晉級第二階段（需 300 分）";
-  else if(stage===2&&score<700) gap.textContent="差 "+(700-score)+" 分晉級第三階段（需 700 分）";
-  else gap.textContent="三階段全破！功德圓滿，地鼠徹底投降。";
+  if(stage===1&&Math.abs(score)<300) gap.textContent="差 "+(300-Math.abs(score))+" 分晉級第二階段（總分絕對值需 300 分，正負皆可）";
+  else if(stage===2&&Math.abs(score)<700) gap.textContent="差 "+(700-Math.abs(score))+" 分晉級第三階段（累計總分絕對值需 700 分，正負皆可）";
+  else gap.textContent=score<0?"三階段全破！惡道修行圓滿，業障深重，佛祖都搖頭。":"三階段全破！功德圓滿，地鼠徹底投降。";
   document.getElementById("commentText").textContent=pool[idx].replace(/三十秒/g,"這一局");
   document.getElementById("resultFace").src=score>=600?FACES.pain:FACES.mocking;
   setScrollLock(true);
@@ -2435,7 +2466,7 @@ function startStage(n){
   measureGrid();
   playing=true;
   stageStart=performance.now(); lastFrame=stageStart;
-  showToast("第 "+n+" 階段開始！"+(n===1?"目標 300 分":n===2?"目標 700 分，小心佛祖":"外圍順時針、中央逆時針，敲木魚雙倍"),1500);
+  showToast("第 "+n+" 階段開始！"+(n===1?"正負 300 分都晉級，小心佛祖":n===2?"正負 700 分都晉級，小心佛祖":"外圍順時針、中央逆時針，敲木魚雙倍"),1500);
   knock(880);
   spawnCharacter();
   scheduleFish();
