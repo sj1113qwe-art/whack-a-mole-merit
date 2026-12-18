@@ -1072,37 +1072,64 @@
       linear-gradient(90deg,#ff9a2e,#e6452e);
     box-shadow:0 0 10px rgba(230,69,46,.65);
   }
-  /* 棋盤：亮草原＋白描邊＋木框 */
+  /* 棋盤：2.5D 草地場景底圖（俯視微透視草坪＋邊緣樹木柵欄石頭遠山，中央留空放洞）
+     ＋一層暖陽光暈壓低綠色飽和，木質邊框收邊，不再是純色漸層 */
   .board{
     background:
-      radial-gradient(120% 85% at 50% 0%, rgba(255,246,190,.5) 0%, transparent 55%),
-      radial-gradient(ellipse 62% 42% at 16% 80%, rgba(160,235,130,.55) 0%, transparent 70%),
-      radial-gradient(ellipse 56% 40% at 86% 20%, rgba(140,225,120,.5) 0%, transparent 70%),
-      radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.7px),
-      linear-gradient(180deg,#7ed957 0%,#57c84b 55%,#3fae4a 100%);
-    border:4px solid #fff;border-radius:30px;
+      linear-gradient(180deg,rgba(255,244,196,.14) 0%,rgba(255,244,196,0) 34%,rgba(64,92,44,.10) 100%),
+      url(assets/board-bg.svg) center 40%/cover no-repeat,
+      #79b95a;
+    border:5px solid #7c4d18;border-radius:30px;
     box-shadow:
-      inset 0 2px 0 rgba(255,255,255,.55),
-      inset 0 -20px 32px rgba(28,110,40,.35),
-      inset 0 0 56px rgba(28,110,40,.22),
-      0 0 0 5px #a9713d,0 0 0 7px rgba(124,77,24,.55),
+      inset 0 2px 0 rgba(255,236,190,.5),
+      inset 0 0 0 3px rgba(255,248,224,.35),
+      inset 0 -18px 30px rgba(38,78,34,.28),
+      0 0 0 4px #b57f45,0 0 0 6.5px #5e3c18,
       0 18px 38px rgba(46,90,30,.45);
   }
-  .board::before{background:radial-gradient(115% 100% at 50% 42%,transparent 68%,rgba(20,90,34,.2) 100%);}
+  /* 場景本身已有邊緣樹影，暗角只留很輕一層聚焦中央 */
+  .board::before{background:radial-gradient(115% 100% at 50% 42%,transparent 72%,rgba(24,74,36,.16) 100%);}
   .board.double{border-color:#ffd93b;animation:doublePulseMaple .55s ease-in-out infinite alternate;}
   @keyframes doublePulseMaple{
-    from{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -20px 32px rgba(28,110,40,.35),0 0 0 5px #a9713d,0 0 0 7px rgba(124,77,24,.55),0 0 20px rgba(255,201,59,.55),0 18px 38px rgba(46,90,30,.45);}
-    to{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -20px 32px rgba(28,110,40,.35),0 0 0 5px #a9713d,0 0 0 7px rgba(124,77,24,.55),0 0 42px rgba(255,201,59,.9),0 18px 38px rgba(46,90,30,.45);}
+    from{box-shadow:inset 0 2px 0 rgba(255,236,190,.5),inset 0 0 0 3px rgba(255,248,224,.35),inset 0 -18px 30px rgba(38,78,34,.28),0 0 0 4px #b57f45,0 0 0 6.5px #5e3c18,0 0 20px rgba(255,201,59,.55),0 18px 38px rgba(46,90,30,.45);}
+    to{box-shadow:inset 0 2px 0 rgba(255,236,190,.5),inset 0 0 0 3px rgba(255,248,224,.35),inset 0 -18px 30px rgba(38,78,34,.28),0 0 0 4px #b57f45,0 0 0 6.5px #5e3c18,0 0 42px rgba(255,201,59,.9),0 18px 38px rgba(46,90,30,.45);}
   }
-  .mound::before{
+  /* ===== 黑色洞口＋土堆與草地銜接：洞口乾淨無雜草，土堆羽化邊緣＋接地陰影融入草地 ===== */
+  /* 接地陰影：寬而淡的深綠橢圓，往下偏移像陽光下的影子 */
+  .hole::before{
+    left:-5%;right:-5%;bottom:-10%;height:36%;
+    background:radial-gradient(ellipse at 50% 50%,rgba(22,52,24,.46) 0%,rgba(22,52,24,.28) 46%,transparent 72%);
+  }
+  /* 洞口：黑色橢圓，深黑漸層＋內陰影做出往下挖的深度感，下緣一道微光是洞口邊緣 */
+  .pit{
+    background:radial-gradient(ellipse at 50% 34%,#1a1a1a 0%,#050505 52%,#000 100%);
+    box-shadow:
+      inset 0 14px 20px rgba(0,0,0,1),
+      inset 0 -4px 6px rgba(255,236,200,.22),
+      inset 8px 0 12px rgba(0,0,0,.8),
+      inset -8px 0 12px rgba(0,0,0,.8),
+      0 0 10px 3px rgba(60,44,24,.28);
+    -webkit-mask-image:none;mask-image:none;
+  }
+  /* 土堆前緣：頂部草色→苔綠→土色漸層融合，左右與底部邊緣遮罩羽化進草地 */
+  .mound{
+    left:1.5%;right:1.5%;bottom:-6%;height:39%;
     background:
-      radial-gradient(ellipse 9% 62% at 12% 72%,#3fae4a 0 62%,transparent 72%),
-      radial-gradient(ellipse 7% 84% at 27% 60%,#57c84b 0 62%,transparent 72%),
-      radial-gradient(ellipse 10% 68% at 45% 70%,#35a03f 0 62%,transparent 72%),
-      radial-gradient(ellipse 7% 90% at 63% 58%,#57c84b 0 62%,transparent 72%),
-      radial-gradient(ellipse 9% 64% at 80% 71%,#3fae4a 0 62%,transparent 72%),
-      radial-gradient(ellipse 7% 78% at 92% 63%,#4cbc52 0 62%,transparent 72%);
+      radial-gradient(rgba(255,232,190,.18) 1.1px,transparent 1.8px),
+      radial-gradient(ellipse 70% 46% at 50% 6%,rgba(255,240,196,.34) 0%,transparent 70%),
+      radial-gradient(ellipse 46% 60% at 24% 42%,rgba(140,104,58,.5) 0%,transparent 70%),
+      radial-gradient(ellipse 42% 56% at 76% 40%,rgba(110,80,44,.45) 0%,transparent 70%),
+      linear-gradient(180deg,#5da24e 0%,#6f9a48 15%,#8a7a3f 32%,var(--dirt) 54%,var(--dirt2) 100%);
+    background-size:17px 13px,auto,auto,auto,auto;
+    box-shadow:
+      inset 0 3px 5px rgba(255,244,200,.35),
+      inset 0 -11px 16px rgba(0,0,0,.45);
+    -webkit-mask-image:radial-gradient(ellipse 74% 84% at 50% 40%,#000 56%,rgba(0,0,0,.55) 78%,transparent 99%);
+    mask-image:radial-gradient(ellipse 74% 84% at 50% 40%,#000 56%,rgba(0,0,0,.55) 78%,transparent 99%);
+    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   }
+  /* 洞口不要雜草：移除土堆上下緣的草葉裝飾，只留土堆本身 */
+  .mound::before,.mound::after{content:none;background:none;filter:none;}
   .bubble{
     background:linear-gradient(180deg,#ffffff,#fff6dd);color:#7c4d18;
     border:2px solid #ffd93b;box-shadow:0 5px 12px rgba(90,58,20,.35),inset 0 1px 0 #fff;
