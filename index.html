@@ -15,14 +15,14 @@
     --board-w:min(100%,calc((var(--app-h) - 258px) * 1.08));
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;padding:0;height:var(--app-h);overflow:hidden;overscroll-behavior:none;}
+  html,body{margin:0;padding:0;}
   body{
     font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
     background:
       radial-gradient(120% 70% at 50% -10%, #2a5a3e 0%, transparent 60%),
       radial-gradient(90% 60% at 50% 115%, #274d33 0%, transparent 55%),
       linear-gradient(180deg,var(--bg),var(--bg2));
-    color:var(--cream); height:var(--app-h); overflow:hidden;
+    color:var(--cream); min-height:var(--app-h);
     user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
     touch-action:manipulation;
   }
@@ -30,12 +30,22 @@
   html.locked,body.locked{overflow:hidden;overscroll-behavior:none;}
   body.locked{position:fixed;inset:0;width:100%;}
   img{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;}
-  .wrap{
-    max-width:660px;margin:0 auto;height:var(--app-h);min-height:0;overflow:hidden;
+  .wrap{max-width:660px;margin:0 auto;padding:0 16px;}
+  /* 第一屏＝遊戲區一屏完整；排行榜在下方，開始畫面可往下捲看，遊玩時鎖定捲動捲不到 */
+  .game-screen{
+    height:var(--app-h);min-height:0;overflow:hidden;
     display:flex;flex-direction:column;justify-content:center;align-items:center;
-    padding:14px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    padding:14px 0 calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
-  .wrap>*{flex-shrink:0;width:100%;}
+  .game-screen>*{flex-shrink:0;width:100%;}
+  .leaderboard-section{
+    width:var(--board-w);max-width:100%;margin:0 auto;
+    padding:4px 0 calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .leaderboard-section h2{
+    margin:0 0 4px;text-align:center;font-size:26px;color:var(--gold2);letter-spacing:.06em;
+    font-family:"Songti TC","PMingLiU","Microsoft JhengHei",serif;text-shadow:0 2px 0 #7a4d12;
+  }
   h1{
     margin:0;text-align:center;font-size:clamp(30px,6vw,40px);line-height:1.15;letter-spacing:.06em;
     font-family:"Songti TC","PMingLiU","Microsoft JhengHei",serif;font-weight:900;color:var(--gold2);
@@ -238,14 +248,6 @@
   @keyframes bellFlicker{from{filter:brightness(1);}to{filter:brightness(1.45);}}
 
   /* ===== 排行榜與留言（GitHub 公開版） ===== */
-  button.board-btn{
-    font:inherit;font-size:17px;font-weight:900;letter-spacing:.08em;color:var(--gold2);
-    background:linear-gradient(180deg,#2a5a3e,#173324);border:2px solid var(--gold);
-    border-radius:99px;padding:11px 24px;min-height:52px;cursor:pointer;
-    box-shadow:0 5px 0 #0c2015,0 10px 20px rgba(0,0,0,.4);touch-action:manipulation;
-  }
-  button.board-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0c2015,0 6px 14px rgba(0,0,0,.4);}
-  button.board-btn[hidden]{display:none;}
   .submit-box{background:rgba(0,0,0,.25);border:1.5px solid #35684a;border-radius:16px;padding:14px;margin:0 0 16px;text-align:left;}
   .submit-box label{display:block;font-size:13px;font-weight:800;color:#a9d3b4;letter-spacing:.08em;margin:0 0 5px;}
   .submit-box input{
@@ -280,15 +282,13 @@
   .msg-row .when{color:rgba(207,230,210,.55);font-size:12px;}
   .lb-empty{padding:12px;text-align:center;color:#cfe6d2;opacity:.85;font-size:14.5px;background:rgba(0,0,0,.2);border-radius:10px;}
   .card .face-sm{width:104px;}
-  .board-actions{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
   /* 手機：一屏排完，頁面本身不可捲，整組內容垂直置中 */
   @media (max-width:700px){
-    html,body{height:var(--app-h);overflow:hidden;}
-    body{position:fixed;inset:0;width:100%;}
     :root{--board-w:min(100%,calc((var(--app-h) - 214px) * 1.15));}
-    .wrap{
+    .wrap{padding:0 8px;}
+    .game-screen{
       height:var(--app-h);min-height:0;overflow:hidden;
-      padding:8px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      padding:8px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     }
     h1{font-size:clamp(27px,7.6vw,32px);margin:0;}
     .dev-note{margin:1px 0 0;font-size:11px;}
@@ -306,13 +306,12 @@
   }
   /* 橫向手機：左欄標題與按鈕、右欄棋盤，一屏排完 */
   @media (max-height:500px) and (min-width:560px){
-    html,body{height:var(--app-h);overflow:hidden;}
-    body{position:fixed;inset:0;width:100%;}
-    .wrap{
+    .game-screen{
       height:var(--app-h);min-height:0;overflow:hidden;display:grid;
       grid-template-columns:minmax(210px,1fr) auto;column-gap:16px;align-content:center;
-      padding:10px 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     }
+    .leaderboard-section{width:min(560px,100%);}
     h1{grid-column:1;font-size:28px;text-align:left;margin:0;}
     .dev-note,.sub{grid-column:1;text-align:left;}
     .sub{margin-bottom:8px;}
@@ -341,6 +340,7 @@
 </head>
 <body>
 <div class="wrap">
+ <div class="game-screen">
   <h1>打<span class="red">地鼠</span> 賺功德</h1>
   <p class="sub">敲一下，功德 +1。打太小力，地鼠就跟著你。</p>
 
@@ -357,8 +357,16 @@
 
   <div class="controls">
     <button class="start" id="startBtn">開始第一階段</button>
-    <button class="board-btn" id="boardBtn">排行榜</button>
   </div>
+ </div>
+
+ <section class="leaderboard-section" aria-label="功德排行榜與最新留言">
+  <h2>功德排行榜</h2>
+  <div class="lb-title">前 10 名</div>
+  <div class="lb-list"><div class="lb-empty">排行榜讀取中…</div></div>
+  <div class="lb-title">最新留言</div>
+  <div class="msg-list"><div class="lb-empty">留言讀取中…</div></div>
+ </section>
 </div>
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="結算">
@@ -384,19 +392,6 @@
   </div>
 </div>
 
-<div class="overlay" id="boardOverlay" role="dialog" aria-modal="true" aria-label="排行榜與留言">
-  <div class="card">
-    <h2>功德排行榜</h2>
-    <div class="lb-title">前 10 名</div>
-    <div class="lb-list"></div>
-    <div class="lb-title">最新留言</div>
-    <div class="msg-list"></div>
-    <div class="board-actions">
-      <button class="board-btn" id="boardRefreshBtn">重新整理</button>
-      <button class="start" id="boardCloseBtn">關閉</button>
-    </div>
-  </div>
-</div>
 
 <div class="overlay" id="stageOverlay" role="dialog" aria-modal="true" aria-label="晉級">
   <div class="card">
@@ -907,7 +902,6 @@ function showResult(){
   setScrollLock(true);
   overlay.classList.add("show");
   startBtn.hidden=false; startBtn.textContent="再敲一局";
-  document.getElementById("boardBtn").hidden=false;
   resetSubmit(); loadBoard();
 }
 
@@ -931,7 +925,7 @@ function startStage(n){
   combo=0;
   updateHud();
   timeVal.textContent="18"; timeBar.style.width="100%"; timeChip.classList.remove("warn");
-  startBtn.hidden=true; document.getElementById("boardBtn").hidden=true;
+  startBtn.hidden=true;
   window.scrollTo(0,0);
   setScrollLock(true);
   document.body.classList.add("playing");
@@ -1121,14 +1115,6 @@ submitBtn.addEventListener("click",submitScore);
     if(e.key==="Enter"){ e.preventDefault(); submitScore(); }
   });
 });
-var boardOverlay=document.getElementById("boardOverlay");
-document.getElementById("boardBtn").addEventListener("click",function(){
-  setScrollLock(true); boardOverlay.classList.add("show"); loadBoard();
-});
-document.getElementById("boardCloseBtn").addEventListener("click",function(){
-  boardOverlay.classList.remove("show"); if(!playing) setScrollLock(false);
-});
-document.getElementById("boardRefreshBtn").addEventListener("click",loadBoard);
 loadBoard();
 </script>
 </body>
