@@ -1451,10 +1451,10 @@
   .msg-row::before{content:none;}
   .msg-head{display:flex;align-items:center;gap:6px;min-width:0;}
   .msg-head .avatar{width:26px;height:26px;font-size:12px;border-width:2px;}
-  .msg-row .who{font-weight:900;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .msg-row .who{flex:1;min-width:0;font-weight:900;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .msg-row .tier{margin-left:0;}
   .msg-row .pts{color:#a07c46;font-size:12px;font-weight:800;white-space:nowrap;}
-  .msg-row .when{margin-left:auto;color:#b89a6b;font-size:11.5px;white-space:nowrap;}
+  .msg-row .when{color:#b89a6b;font-size:11.5px;white-space:nowrap;}
   .msg-text{margin-top:3px;color:#5a3a14;line-height:1.5;word-break:break-word;}
   .leaderboard-section .msg-row{padding:8px 12px;margin-bottom:7px;}
   .lb-empty{background:#fff8e6;border:2px dashed #f59e0b;color:#96703f;border-radius:16px;}
@@ -1492,7 +1492,7 @@
     .leaderboard-section .lb-title{margin:4px 0 3px;font-size:12px;}
     .leaderboard-section .msg-row{padding:5px 8px;margin-bottom:4px;font-size:12px;border-radius:13px;}
     .leaderboard-section .msg-head .avatar{width:20px;height:20px;font-size:10px;}
-    .leaderboard-section .msg-row .when{display:none;}
+    .leaderboard-section .msg-row .pts{display:none;}
     .leaderboard-section .msg-text{
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;line-height:1.4;
     }
@@ -2395,7 +2395,7 @@ function renderLeaderboard(lb){
       var sub=makeEl("span","who-sub");
       sub.appendChild(tierTag(r.score));
       sub.appendChild(makeEl("span","meta",
-        "敲中 "+(Number(r.hits)||0)+"・"+(Number(r.combo!=null?r.combo:r.maxCombo)||0)+" 連擊"));
+        "敲中"+(Number(r.hits)||0)+"・"+(Number(r.combo!=null?r.combo:r.maxCombo)||0)+"連擊"));
       whoWrap.appendChild(sub);
       row.appendChild(whoWrap);
       var pts=makeEl("span","pts",(Number(r.score)||0).toLocaleString("en-US"));
@@ -2419,9 +2419,11 @@ function renderMessages(msgs){
       head.appendChild(escText(makeEl("span","who"),name));
       head.appendChild(tierTag(m.score));
       head.appendChild(makeEl("span","pts",(Number(m.score)||0).toLocaleString("en-US")+" 分"));
-      head.appendChild(makeEl("span","when",fmtTime(m.time)));
       row.appendChild(head);
-      row.appendChild(escText(makeEl("div","msg-text"),m.message));
+      var txt=makeEl("div","msg-text");
+      txt.appendChild(document.createTextNode(String(m.message)+" "));
+      txt.appendChild(makeEl("span","when",fmtTime(m.time)));
+      row.appendChild(txt);
       box.appendChild(row);
     });
   });
