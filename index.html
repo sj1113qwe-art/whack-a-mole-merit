@@ -1665,6 +1665,11 @@
   .tier,.msg-row .who,.bubble,.hero-title-label,.mine-badge{
     -webkit-text-stroke:.45px currentColor;paint-order:stroke fill;
   }
+  /* 粉圓只有 400，font-weight:900 會被瀏覽器合成假粗體再疊描邊變糊：
+     中小字改回 400 只靠描邊加粗，大展示字（匾額／稱謂／按鈕）維持假粗體的圓潤厚實 */
+  .lb-row .who,.msg-row .who,.lb-head-row,.lb-title{font-weight:400;-webkit-text-stroke:.4px currentColor;}
+  .tier{font-weight:400;-webkit-text-stroke:.3px currentColor;}
+  .chip .label{font-weight:400;}
   /* 粉圓字面略小、字距收一點，匾額與稱謂放大一階保持氣勢 */
   .lb-plaque{font-size:33px;letter-spacing:.1em;}
   .hero-title-name{font-size:39px;letter-spacing:.08em;}
