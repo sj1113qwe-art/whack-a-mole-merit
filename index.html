@@ -6,7 +6,7 @@
 <title>打地鼠 賺功德</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
   /* ===== 設計系統：動漫風景底圖（樹屋／草原／湖泊瀑布）＋深綠毛玻璃面板×木頭棕×琥珀金，紅色只用於扣分警示 ===== */
   :root{
@@ -986,10 +986,11 @@
     --red:#f0563a; --danger:#e6452e;
     --dirt:#a9713d; --dirt2:#6e4520; --hole:#2a1a0c;
     --line:rgba(169,113,61,.42);
-    /* 遊戲字體：展示字用圓潤粗體 ZCOOL KuaiLe（缺字退 jf 粉圓 Huninn），內文用清楚的 Noto Sans TC */
-    --game:"ZCOOL KuaiLe","Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-    --serif:"ZCOOL KuaiLe","Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-    --sans:"Noto Sans TC","PingFang TC","PingFang SC","Microsoft JhengHei",system-ui,sans-serif;
+    /* 遊戲字體：全站可愛圓潤 jf 粉圓 Huninn 為主字體（缺字退 Noto Sans TC），
+       粉圓只有單一字重，粗細靠描邊與陰影加強（見檔尾字體區塊） */
+    --game:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --serif:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --sans:"Huninn","Noto Sans TC","PingFang TC","PingFang SC","Microsoft JhengHei",system-ui,sans-serif;
     --shadow-panel:0 14px 30px rgba(90,58,20,.3);
   }
   body{background:linear-gradient(180deg,#6ec6ff 0%,#a8e0ff 42%,#8fe06a 100%);color:var(--cream);}
@@ -1637,16 +1638,48 @@
     .leaderboard-section .lb-row .pts{font-size:12.5px;}
   }
 
-  /* ===== 全遊戲字體：標題／稱謂／HUD／按鈕／匾額／彈窗標題用圓潤粗體遊戲字，內文維持 Noto Sans TC 清楚易讀 ===== */
+  /* ===== 全遊戲字體：標題／稱謂／HUD／按鈕／匾額／排行榜／結算全用可愛圓潤 jf 粉圓，
+     內文同粉圓（缺字退 Noto Sans TC）。粉圓只有 400 字重：
+     大展示字用同色描邊加粗，中小字用微描邊＋既有陰影，不糊字 ===== */
   h1.logo,.sub,.chip .label,.chip .val,button.start,button.submit-btn,.lb-tab,
   .lb-plaque,.lb-title,.lb-head-row,.lb-row .rank,.lb-row .who,.lb-row .pts,.tier,
   .msg-row .who,.msg-row .pts,.card h2,.card .score,.card .score b,.card .hits b,
   .gap-line,.comment,.hero-title-label,.hero-title-name,.toast,.bubble,.plus,
-  .double-badge,.ink-badge,.close-btn{
+  .double-badge,.ink-badge,.close-btn,.mine-badge,.lb-sub,.submit-box label,
+  .submit-box input,.official-hint,.dev-note{
     font-family:var(--game);
   }
   .chip .val,.lb-row .pts,.card .score b,.hero-title-name{font-variant-numeric:tabular-nums;}
   .comment{font-weight:400;}
+  /* 大字描邊加粗（paint-order 讓填色蓋住描邊內半，字形不變形） */
+  .lb-plaque-text,.hero-title-name{
+    -webkit-text-stroke:1.6px rgba(255,214,64,.9);paint-order:stroke fill;
+  }
+  .result-hero.evil .hero-title-name{-webkit-text-stroke-color:rgba(251,113,133,.9);}
+  button.start,button.submit-btn,.toast,.double-badge,.ink-badge,.card h2,.card .score b,.gap-line{
+    -webkit-text-stroke:.7px currentColor;paint-order:stroke fill;
+  }
+  .plus{-webkit-text-stroke:.6px currentColor;paint-order:stroke fill;}
+  /* 中字微描邊：HUD 數字／頁籤／排行榜暱稱分數／稱謂標籤／副標 */
+  .sub,.chip .val,.lb-tab,.lb-title,.lb-head-row,.lb-row .rank,.lb-row .who,.lb-row .pts,
+  .tier,.msg-row .who,.bubble,.hero-title-label,.mine-badge{
+    -webkit-text-stroke:.45px currentColor;paint-order:stroke fill;
+  }
+  /* 粉圓字面略小、字距收一點，匾額與稱謂放大一階保持氣勢 */
+  .lb-plaque{font-size:33px;letter-spacing:.1em;}
+  .hero-title-name{font-size:39px;letter-spacing:.08em;}
+  .lb-row .who{font-size:16px;}
+  .lb-row .pts{font-size:20px;}
+  button.start{letter-spacing:.1em;text-indent:.1em;}
+  @media (max-width:900px){
+    .lb-plaque{font-size:23px;}
+    .hero-title-name{font-size:34px;}
+    .leaderboard-section .lb-row .who{font-size:13px;}
+    .leaderboard-section .lb-row .pts{font-size:14px;}
+  }
+  @media (max-height:500px) and (min-width:560px){
+    .lb-plaque{font-size:20px;}
+  }
 </style>
 </head>
 <body>
