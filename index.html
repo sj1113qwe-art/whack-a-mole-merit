@@ -6,7 +6,7 @@
 <title>打地鼠 賺功德</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
 <style>
   /* ===== 設計系統：動漫風景底圖（樹屋／草原／湖泊瀑布）＋深綠毛玻璃面板×木頭棕×琥珀金，紅色只用於扣分警示 ===== */
   :root{
@@ -986,8 +986,10 @@
     --red:#f0563a; --danger:#e6452e;
     --dirt:#a9713d; --dirt2:#6e4520; --hole:#2a1a0c;
     --line:rgba(169,113,61,.42);
-    --serif:"Huninn","PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-    --sans:"Huninn","PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    /* 遊戲字體：展示字用圓潤粗體 ZCOOL KuaiLe（缺字退 jf 粉圓 Huninn），內文用清楚的 Noto Sans TC */
+    --game:"ZCOOL KuaiLe","Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --serif:"ZCOOL KuaiLe","Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    --sans:"Noto Sans TC","PingFang TC","PingFang SC","Microsoft JhengHei",system-ui,sans-serif;
     --shadow-panel:0 14px 30px rgba(90,58,20,.3);
   }
   body{background:linear-gradient(180deg,#6ec6ff 0%,#a8e0ff 42%,#8fe06a 100%);color:var(--cream);}
@@ -1634,6 +1636,17 @@
     .leaderboard-section .lb-row .who{font-size:12px;}
     .leaderboard-section .lb-row .pts{font-size:12.5px;}
   }
+
+  /* ===== 全遊戲字體：標題／稱謂／HUD／按鈕／匾額／彈窗標題用圓潤粗體遊戲字，內文維持 Noto Sans TC 清楚易讀 ===== */
+  h1.logo,.sub,.chip .label,.chip .val,button.start,button.submit-btn,.lb-tab,
+  .lb-plaque,.lb-title,.lb-head-row,.lb-row .rank,.lb-row .who,.lb-row .pts,.tier,
+  .msg-row .who,.msg-row .pts,.card h2,.card .score,.card .score b,.card .hits b,
+  .gap-line,.comment,.hero-title-label,.hero-title-name,.toast,.bubble,.plus,
+  .double-badge,.ink-badge,.close-btn{
+    font-family:var(--game);
+  }
+  .chip .val,.lb-row .pts,.card .score b,.hero-title-name{font-variant-numeric:tabular-nums;}
+  .comment{font-weight:400;}
 </style>
 </head>
 <body>
