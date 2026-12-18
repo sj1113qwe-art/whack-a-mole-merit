@@ -1412,10 +1412,9 @@
   .lb-row .crown{position:absolute;left:50%;top:-12px;width:21px;height:15px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1.5px 1.5px rgba(90,58,20,.45));}
   .lb-row.top1 .crown{color:#f59e0b;} .lb-row.top2 .crown{color:#94a3b8;} .lb-row.top3 .crown{color:#d97706;}
   .avatar{
-    flex:0 0 auto;width:36px;height:36px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    font-size:16px;font-weight:900;line-height:1;
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;
     border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(217,154,43,.55),0 2px 5px rgba(150,101,47,.3);
+    background:#fff6e0;
   }
   .who-wrap{min-width:0;}
   .lb-row .who{display:block;font-size:15.5px;font-weight:900;color:#5a3a14;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -1451,7 +1450,7 @@
   .msg-row:nth-child(even){background:linear-gradient(180deg,#fffdf6,#ffefcb);}
   .msg-row::before{content:none;}
   .msg-head{display:flex;align-items:center;gap:6px;min-width:0;}
-  .msg-head .avatar{width:26px;height:26px;font-size:12px;border-width:2px;}
+  .msg-head .avatar{width:28px;height:28px;border-width:2px;}
   .msg-row .who{flex:1;min-width:0;font-weight:900;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .msg-row .tier{margin-left:0;}
   .msg-row .pts{color:#a07c46;font-size:12px;font-weight:800;white-space:nowrap;}
@@ -1499,9 +1498,82 @@
   .lb-row .pts.neg,.msg-row .pts.neg{color:#b91c1c;}
   .card .score b.neg{color:#dc2626;text-shadow:0 2.5px 0 #fecdd3;}
   .chip .val.neg{color:#dc2626;}
-  /* 結算畫面本局稱謂 */
-  .result-title{display:flex;align-items:center;justify-content:center;gap:8px;margin:7px 0 3px;font-size:14px;font-weight:900;color:#96703f;letter-spacing:.1em;}
-  .tier-lg{font-size:16.5px;padding:3px 15px;letter-spacing:.14em;border-width:1.5px;}
+
+  /* ===== 結算英雄舞台：3D 整身稱謂角色＋正／惡道特效 ===== */
+  .result-hero{position:relative;height:318px;border-radius:24px;overflow:hidden;margin:-8px -8px 8px;isolation:isolate;
+    border:2.5px solid rgba(255,255,255,.9);box-shadow:inset 0 0 0 2px rgba(217,154,43,.45),0 10px 24px rgba(90,58,20,.35);}
+  .result-hero.good{background:
+    radial-gradient(70% 62% at 50% 42%,rgba(255,246,200,.98),rgba(255,214,110,.75) 46%,transparent 72%),
+    linear-gradient(180deg,#bfe6ff 0%,#fff3cf 58%,#ffe3a1 100%);}
+  .result-hero.evil{background:
+    radial-gradient(72% 60% at 50% 44%,rgba(190,24,60,.55),rgba(76,16,60,.72) 52%,transparent 76%),
+    linear-gradient(180deg,#160a26 0%,#34103a 55%,#4a0f1e 100%);
+    border-color:rgba(254,205,211,.75);box-shadow:inset 0 0 0 2px rgba(220,38,38,.5),0 10px 26px rgba(40,6,24,.55);}
+  .hero-rays{position:absolute;inset:-42%;z-index:0;pointer-events:none;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,205,64,.34) 0 7deg,transparent 7deg 16deg);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,transparent 62%);mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,transparent 62%);
+    animation:heroRays 26s linear infinite;}
+  .result-hero.evil .hero-rays{background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(220,38,38,.26) 0 6deg,transparent 6deg 15deg);animation-duration:34s;animation-direction:reverse;}
+  @keyframes heroRays{to{transform:rotate(360deg);}}
+  .hero-glow{position:absolute;left:50%;top:44%;width:230px;height:230px;transform:translate(-50%,-50%);border-radius:50%;z-index:0;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,201,59,.45) 55%,transparent 72%);animation:heroGlow 2.4s ease-in-out infinite alternate;}
+  .result-hero.evil .hero-glow{background:radial-gradient(circle,rgba(255,120,60,.75),rgba(190,24,60,.42) 55%,transparent 72%);}
+  @keyframes heroGlow{from{opacity:.75;scale:.94;}to{opacity:1;scale:1.06;}}
+  /* 底部場景：正道蓮花祥雲／惡道火焰黑煙 */
+  .hero-scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:104px;z-index:1;pointer-events:none;}
+  .result-hero.evil .hero-scene-good{display:none;}
+  .result-hero.good .hero-scene-evil{display:none;}
+  .hero-smoke{position:absolute;left:-10%;right:-10%;bottom:-34px;height:96px;z-index:2;pointer-events:none;filter:blur(7px);opacity:.85;
+    background:
+      radial-gradient(38% 90% at 18% 100%,rgba(10,4,16,.92),transparent 70%),
+      radial-gradient(42% 100% at 50% 108%,rgba(16,6,22,.95),transparent 72%),
+      radial-gradient(38% 90% at 82% 100%,rgba(10,4,16,.92),transparent 70%);
+    animation:heroSmoke 3.4s ease-in-out infinite alternate;}
+  .result-hero.good .hero-smoke{display:none;}
+  @keyframes heroSmoke{from{transform:translateX(-8px);}to{transform:translateX(8px);}}
+  .hero-flames{position:absolute;left:0;right:0;bottom:0;height:74px;z-index:1;pointer-events:none;mix-blend-mode:screen;
+    background:
+      radial-gradient(16% 100% at 8% 108%,rgba(255,170,40,.95),rgba(240,70,20,.55) 55%,transparent 72%),
+      radial-gradient(20% 115% at 30% 112%,rgba(255,190,60,.95),rgba(230,50,20,.5) 55%,transparent 72%),
+      radial-gradient(22% 120% at 55% 114%,rgba(255,170,40,.95),rgba(240,60,20,.55) 55%,transparent 72%),
+      radial-gradient(18% 108% at 78% 110%,rgba(255,190,60,.9),rgba(230,50,20,.5) 55%,transparent 72%),
+      radial-gradient(15% 96% at 95% 106%,rgba(255,160,40,.9),rgba(240,70,20,.5) 55%,transparent 72%);
+    animation:heroFlames 1.15s ease-in-out infinite alternate;transform-origin:50% 100%;}
+  .result-hero.good .hero-flames{display:none;}
+  @keyframes heroFlames{from{transform:scaleY(.9);opacity:.85;}to{transform:scaleY(1.09);opacity:1;}}
+  /* 粒子：正道金粉上升／惡道火星 */
+  .hero-particles{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;}
+  .hero-particles i{position:absolute;bottom:-8px;border-radius:50%;opacity:0;animation:heroParticle 3.6s linear infinite;}
+  .result-hero.good .hero-particles i{background:radial-gradient(circle,#fffbe6,#ffc93b 65%,transparent);box-shadow:0 0 8px rgba(255,201,59,.95);}
+  .result-hero.evil .hero-particles i{background:radial-gradient(circle,#ffe4c7,#ff6a2a 60%,transparent);box-shadow:0 0 9px rgba(255,80,30,.95);}
+  @keyframes heroParticle{0%{transform:translate(0,0) scale(.7);opacity:0;}14%{opacity:1;}80%{opacity:.9;}100%{transform:translate(var(--drift,10px),-300px) scale(1.15);opacity:0;}}
+  .hero-full{position:absolute;left:50%;bottom:46px;z-index:4;height:238px;max-width:82%;object-fit:contain;pointer-events:none;
+    filter:drop-shadow(0 14px 16px rgba(90,58,20,.45));
+    animation:heroIn .72s cubic-bezier(.2,1.45,.36,1) both,heroFloat 2.7s ease-in-out .78s infinite alternate;}
+  .result-hero.evil .hero-full{filter:drop-shadow(0 14px 18px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(255,80,30,.35));}
+  @keyframes heroIn{0%{transform:translate(-50%,64px) scale(.55);opacity:0;}60%{transform:translate(-50%,-14px) scale(1.06);opacity:1;}82%{transform:translate(-50%,5px) scale(.985);}100%{transform:translate(-50%,0) scale(1);opacity:1;}}
+  @keyframes heroFloat{from{transform:translate(-50%,0);}to{transform:translate(-50%,-8px);}}
+  .hero-mole{position:absolute;right:8px;bottom:44px;z-index:5;width:62px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(90,58,20,.45));animation:faceFloat 2.2s ease-in-out infinite alternate;}
+  .hero-title{position:absolute;left:0;right:0;bottom:7px;z-index:6;display:flex;align-items:center;justify-content:center;gap:9px;pointer-events:none;padding:0 10px;}
+  .hero-title-label{font-size:12.5px;font-weight:900;letter-spacing:.18em;color:#7c4d18;background:rgba(255,251,235,.92);
+    padding:2.5px 10px 2.5px 13px;border-radius:999px;border:1.5px solid rgba(217,154,43,.75);box-shadow:0 3px 8px rgba(90,58,20,.3);}
+  .result-hero.evil .hero-title-label{color:#fecdd3;background:rgba(30,8,24,.88);border-color:rgba(220,38,38,.7);}
+  .hero-title-name{font-size:37px;font-weight:900;line-height:1.12;letter-spacing:.1em;
+    background:linear-gradient(180deg,#fffbe6 8%,#ffd93b 48%,#e8890c 92%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(122,72,4,.95)) drop-shadow(0 4px 7px rgba(90,58,20,.5));}
+  .result-hero.evil .hero-title-name{background:linear-gradient(180deg,#ffe4e6 5%,#fb7185 42%,#b91c1c 78%,#5b0f1e 100%);-webkit-background-clip:text;background-clip:text;
+    filter:drop-shadow(0 2px 0 rgba(20,2,10,.95)) drop-shadow(0 0 13px rgba(220,38,38,.75));}
+  @media (max-width:560px){
+    .result-hero{height:292px;}
+    .hero-full{height:216px;bottom:44px;}
+    .hero-mole{width:54px;bottom:42px;}
+    .hero-title-name{font-size:32px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hero-rays,.hero-glow,.hero-smoke,.hero-flames,.hero-particles i,.hero-full,.hero-mole{animation:none !important;}
+    .hero-full{transform:translateX(-50%);}
+  }
+
 
   /* 手機精簡版：屋簷縮小、前 5 名膠囊列、留言 2 則，文字不溢出 */
   @media (max-width:900px){
@@ -1521,13 +1593,13 @@
     .lb-head-row .h-player{margin-left:20px;}
     .lb-list{padding-top:6px;}
     .leaderboard-section .lb-row{
-      grid-template-columns:26px 23px minmax(0,1fr) auto;column-gap:5px;
+      grid-template-columns:26px 28px minmax(0,1fr) auto;column-gap:5px;
       padding:3.5px 9px 3.5px 5px;margin-bottom:4px;font-size:12px;
     }
     .leaderboard-section .lb-row.top1,.leaderboard-section .lb-row.top2,.leaderboard-section .lb-row.top3{padding-top:5px;padding-bottom:4px;}
     .leaderboard-section .lb-row .rank{width:24px;height:24px;font-size:12px;border-width:1.5px;}
     .leaderboard-section .lb-row .crown{width:14px;height:10px;top:-8px;}
-    .leaderboard-section .avatar{width:22px;height:22px;font-size:11px;border-width:2px;}
+    .leaderboard-section .avatar{width:26px;height:26px;border-width:2px;}
     .leaderboard-section .lb-row .who{font-size:12.5px;}
     .leaderboard-section .who-wrap{display:flex;align-items:center;gap:5px;}
     .leaderboard-section .lb-row .who{flex:0 1 auto;}
@@ -1539,7 +1611,7 @@
     .mine-badge{left:10px;top:-7px;font-size:9px;padding:0 7px;}
     .leaderboard-section .lb-title{margin:4px 0 3px;font-size:12px;}
     .leaderboard-section .msg-row{padding:5px 8px;margin-bottom:4px;font-size:12px;border-radius:13px;}
-    .leaderboard-section .msg-head .avatar{width:20px;height:20px;font-size:10px;}
+    .leaderboard-section .msg-head .avatar{width:22px;height:22px;}
     .leaderboard-section .msg-row .pts{display:none;}
     .leaderboard-section .msg-text{
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;line-height:1.4;
@@ -1661,9 +1733,18 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="結算">
   <div class="card">
     <button class="close-btn" id="resultCloseBtn" type="button" aria-label="關閉結算視窗">✕</button>
-    <img class="face face-sm" id="resultFace" src="assets/mole-pain.svg" alt="地鼠" draggable="false">
+    <div class="result-hero good" id="resultHero">
+      <div class="hero-rays" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <svg class="hero-scene hero-scene-good" viewBox="0 0 440 104" preserveAspectRatio="none" aria-hidden="true"><g fill="#ffffff" opacity=".92"><ellipse cx="52" cy="96" rx="86" ry="34"/><ellipse cx="150" cy="104" rx="96" ry="36"/><ellipse cx="300" cy="104" rx="100" ry="37"/><ellipse cx="396" cy="96" rx="84" ry="33"/></g><g><path fill="#f9a8d4" d="M220 34c10 14 10 30 0 42-10-12-10-28 0-42z"/><path fill="#f472b6" d="M186 44c14 4 24 16 26 32-16-2-26-14-26-32zM254 44c0 18-10 30-26 32 2-16 12-28 26-32z"/><path fill="#ec4899" d="M176 72c16 12 72 12 88 0-8 16-80 16-88 0z"/><path fill="#fbcfe8" d="M52 62c6 8 6 17 0 24-6-7-6-16 0-24zM388 62c6 8 6 17 0 24-6-7-6-16 0-24z"/></g></svg>
+      <div class="hero-flames" aria-hidden="true"></div>
+      <div class="hero-smoke" aria-hidden="true"></div>
+      <div class="hero-particles" aria-hidden="true"><i style="left:6%;width:6px;height:6px;animation-delay:0s;animation-duration:3.4s;--drift:14px"></i><i style="left:14%;width:4px;height:4px;animation-delay:0.9s;animation-duration:4.1s;--drift:-10px"></i><i style="left:22%;width:7px;height:7px;animation-delay:1.7s;animation-duration:3.2s;--drift:18px"></i><i style="left:31%;width:4px;height:4px;animation-delay:0.4s;animation-duration:4.4s;--drift:-14px"></i><i style="left:40%;width:5px;height:5px;animation-delay:2.2s;animation-duration:3.7s;--drift:10px"></i><i style="left:48%;width:7px;height:7px;animation-delay:1.2s;animation-duration:3.1s;--drift:-18px"></i><i style="left:57%;width:4px;height:4px;animation-delay:2.8s;animation-duration:4.2s;--drift:12px"></i><i style="left:65%;width:6px;height:6px;animation-delay:0.7s;animation-duration:3.5s;--drift:-12px"></i><i style="left:73%;width:4px;height:4px;animation-delay:1.9s;animation-duration:4.0s;--drift:16px"></i><i style="left:81%;width:7px;height:7px;animation-delay:0.2s;animation-duration:3.3s;--drift:-16px"></i><i style="left:89%;width:5px;height:5px;animation-delay:2.5s;animation-duration:3.8s;--drift:10px"></i><i style="left:95%;width:4px;height:4px;animation-delay:1.4s;animation-duration:4.3s;--drift:-8px"></i></div>
+      <img class="hero-full" id="resultFull" src="assets/full-good-heart.svg" alt="本局稱謂角色" draggable="false">
+      <img class="hero-mole" id="resultFace" src="assets/mole-pain.svg" alt="地鼠" draggable="false">
+      <div class="hero-title"><span class="hero-title-label">本局稱謂</span><span class="hero-title-name" id="resultTitleName">良心善存</span></div>
+    </div>
     <p class="score">功德總分 <b id="scoreVal">0</b> 分</p>
-    <p class="result-title" id="resultTitle"></p>
     <p class="hits" id="hitsLine"></p>
     <p class="gap-line" id="gapLine"></p>
     <p class="comment" id="commentText"></p>
@@ -2251,11 +2332,16 @@ function showResult(){
   var scoreEl=document.getElementById("scoreVal");
   scoreEl.textContent=score;
   scoreEl.classList.toggle("neg",score<0);
-  var rt=document.getElementById("resultTitle");
-  rt.innerHTML="";
-  rt.appendChild(makeEl("span","result-title-label","本局稱謂"));
-  var rtTag=tierTag(score); rtTag.classList.add("tier-lg");
-  rt.appendChild(rtTag);
+  var rtTier=tierOf(score);
+  var hero=document.getElementById("resultHero");
+  hero.className="result-hero "+(score<0?"evil":"good");
+  var fullImg=document.getElementById("resultFull");
+  fullImg.src=rtTier.img.replace("avatar-","full-"); /* 圓頭像對應 3D 整身圖 */
+  fullImg.alt="本局稱謂角色："+rtTier.label;
+  fullImg.title=rtTier.label;
+  /* 重播進場彈跳 */
+  fullImg.style.animation="none"; void fullImg.offsetWidth; fullImg.style.animation="";
+  document.getElementById("resultTitleName").textContent=rtTier.label;
   document.getElementById("hitsLine").innerHTML=
     "打到第 <b>"+stage+"</b> 階段，敲中地鼠 <b>"+hits+"</b> 次，最高連擊 <b>"+maxCombo+"</b> 連擊"+
     (buddhaHits?"，誤敲佛祖 <b>"+buddhaHits+"</b> 次":"");
@@ -2407,33 +2493,35 @@ function emptyBox(box,text){
 /* 排行榜稱謂級距（用戶定案）：正分金色系由淺到深，負分暗紅／紫黑系越負越黑 */
 function tierOf(score){
   var n=Number(score)||0;
-  if(n>=3000) return {label:"佛祖",cls:"tier-g6"};
-  if(n>=2500) return {label:"菩薩心腸",cls:"tier-g5"};
-  if(n>=2000) return {label:"十八羅漢",cls:"tier-g4"};
-  if(n>=1500) return {label:"小神小仙",cls:"tier-g3"};
-  if(n>=1000) return {label:"普渡眾生",cls:"tier-g2"};
-  if(n>=500)  return {label:"積德行善",cls:"tier-g1"};
-  if(n>=0)    return {label:"良心善存",cls:"tier-g0"};
-  if(n>=-300) return {label:"眼睛業障重",cls:"tier-n1"};
-  if(n>=-600) return {label:"缺德小能手",cls:"tier-n2"};
-  if(n>=-900) return {label:"閻王好朋友",cls:"tier-n3"};
-  if(n>=-1200) return {label:"十世大惡人",cls:"tier-n4"};
-  if(n>-1500)  return {label:"地獄VIP",cls:"tier-n5"}; /* -1500 起即獄界天王 */
-  return {label:"獄界天王",cls:"tier-n6"};
+  if(n>=3000) return {label:"佛祖",cls:"tier-g6",img:"assets/avatar-buddha.svg"};
+  if(n>=2500) return {label:"菩薩心腸",cls:"tier-g5",img:"assets/avatar-bodhisattva.svg"};
+  if(n>=2000) return {label:"十八羅漢",cls:"tier-g4",img:"assets/avatar-arhat.svg"};
+  if(n>=1500) return {label:"小神小仙",cls:"tier-g3",img:"assets/avatar-little-god.svg"};
+  if(n>=1000) return {label:"普渡眾生",cls:"tier-g2",img:"assets/avatar-savior.svg"};
+  if(n>=500)  return {label:"積德行善",cls:"tier-g1",img:"assets/avatar-kind.svg"};
+  if(n>=0)    return {label:"良心善存",cls:"tier-g0",img:"assets/avatar-good-heart.svg"};
+  if(n>=-300) return {label:"眼睛業障重",cls:"tier-n1",img:"assets/avatar-karma-eyes.svg"};
+  if(n>=-600) return {label:"缺德小能手",cls:"tier-n2",img:"assets/avatar-wicked.svg"};
+  if(n>=-900) return {label:"閻王好朋友",cls:"tier-n3",img:"assets/avatar-yama-friend.svg"};
+  if(n>=-1200) return {label:"十世大惡人",cls:"tier-n4",img:"assets/avatar-villain.svg"};
+  if(n>-1500)  return {label:"地獄VIP",cls:"tier-n5",img:"assets/avatar-hell-vip.svg"}; /* -1500 起即獄界天王 */
+  return {label:"獄界天王",cls:"tier-n6",img:"assets/avatar-hell-king.svg"};
 }
 function tierTag(score){
   var t=tierOf(score);
   return makeEl("span","tier "+t.cls,t.label);
 }
-/* 頭像圓框：暱稱首字＋依名字決定的柔和底色 */
-function avatarEl(name){
-  var s=String(name||"無名氏");
-  var first=Array.from(s)[0]||"無";
-  var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%360;
-  var el=makeEl("span","avatar",first);
-  el.setAttribute("aria-hidden","true");
-  el.style.background="hsl("+h+",78%,84%)";
-  el.style.color="hsl("+h+",55%,30%)";
+/* 稱謂頭像：依分數級距對應 13 張專屬頭像 */
+function avatarEl(score){
+  var t=tierOf(score);
+  var el=document.createElement("img");
+  el.className="avatar";
+  el.src=t.img;
+  el.alt=t.label+"頭像";
+  el.title=t.label;
+  el.loading="lazy";
+  el.decoding="async";
+  el.draggable=false;
   return el;
 }
 function crownEl(){
@@ -2466,7 +2554,7 @@ function renderLeaderboard(lb){
       var rank=makeEl("span","rank",String(i+1));
       if(i<3) rank.appendChild(crownEl());
       row.appendChild(rank);
-      row.appendChild(avatarEl(name));
+      row.appendChild(avatarEl(r.score));
       var whoWrap=makeEl("span","who-wrap");
       whoWrap.appendChild(escText(makeEl("span","who"),name));
       var sub=makeEl("span","who-sub");
@@ -2503,7 +2591,7 @@ function renderMessages(msgs){
       var row=makeEl("div","msg-row");
       row.style.animationDelay=(Math.min(i,8)*45)+"ms";
       var head=makeEl("div","msg-head");
-      head.appendChild(avatarEl(name));
+      head.appendChild(avatarEl(m.score));
       head.appendChild(escText(makeEl("span","who"),name));
       head.appendChild(tierTag(m.score));
       head.appendChild(makeEl("span","pts"+((Number(m.score)||0)<0?" neg":""),(Number(m.score)||0).toLocaleString("en-US")+" 分"));
