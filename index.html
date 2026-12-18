@@ -447,16 +447,98 @@
   }
 
   /* ===== 排行榜與留言：功德輪迴主題（法輪慢轉、佛光、蓮花、祥雲紋、香火微粒） ===== */
+  /* 廟門／牌樓造型外框：上方弧形拱頂、兩側木柱、底部蓮花座收邊，不再是矩形框 */
   .leaderboard-section{
     position:relative;flex:0 0 330px;align-self:stretch;min-height:0;overflow:hidden;
     display:flex;flex-direction:column;
     background:
       radial-gradient(120% 34% at 50% 0%, rgba(243,209,137,.20) 0%, transparent 62%),
       linear-gradient(180deg,rgba(26,54,38,.86) 0%,rgba(20,46,44,.88) 52%,rgba(24,36,62,.90) 100%);
-    border:1.5px solid rgba(217,169,79,.6);border-radius:22px;
+    border:2.5px solid rgba(217,169,79,.78);
+    border-radius:165px 165px 28px 28px/118px 118px 28px 28px;
     backdrop-filter:blur(12px) saturate(1.18);-webkit-backdrop-filter:blur(12px) saturate(1.18);
-    box-shadow:inset 0 0 0 1px rgba(243,209,137,.22),inset 0 0 34px rgba(10,24,18,.55),var(--shadow-panel);
+    box-shadow:0 0 0 5px rgba(62,40,19,.55),0 0 0 6.5px rgba(217,169,79,.42),
+      inset 0 0 34px rgba(10,24,18,.55),var(--shadow-panel);
   }
+  /* 內圈拱線：跟著穹頂走的第二道金邊 */
+  .leaderboard-section::before{
+    content:"";position:absolute;inset:8px;z-index:3;pointer-events:none;
+    border:1.5px solid rgba(243,209,137,.48);
+    border-radius:155px 155px 22px 22px/110px 110px 22px 22px;
+    box-shadow:inset 0 0 18px rgba(217,169,79,.14);
+  }
+  /* 底部蓮花座：蓮花瓣紋收邊 */
+  .leaderboard-section::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:26px;z-index:3;pointer-events:none;
+    border-top:1.5px solid rgba(243,209,137,.65);
+    background:
+      radial-gradient(ellipse 17px 23px at 50% 118%,rgba(243,209,137,.92) 58%,rgba(150,105,28,.9) 62%,transparent 66%),
+      radial-gradient(ellipse 17px 23px at 50% 118%,rgba(217,169,79,.55) 58%,transparent 66%),
+      linear-gradient(180deg,rgba(102,68,34,.96),rgba(54,34,15,.98));
+    background-size:34px 26px,34px 26px,auto;
+    background-position:0 0,17px 0,0 0;background-repeat:repeat-x,repeat-x,no-repeat;
+    box-shadow:0 -6px 14px rgba(8,22,14,.45);
+  }
+  /* 兩側柱身：木柱＋金箍，柱頭斗栱、柱礎收底 */
+  .lb-pillar{
+    position:absolute;top:124px;bottom:34px;width:15px;z-index:4;pointer-events:none;
+    border:1px solid rgba(243,209,137,.7);border-radius:8px;
+    background:
+      repeating-linear-gradient(180deg,transparent 0 46px,rgba(243,209,137,.75) 46px 49px,transparent 49px 52px),
+      linear-gradient(90deg,#4a2c12 0%,#8a5a2b 32%,#c08c4a 50%,#8a5a2b 68%,#3e240e 100%);
+    box-shadow:inset 0 0 6px rgba(0,0,0,.5),2px 0 8px rgba(8,22,14,.4);
+    transition:opacity .6s ease;
+  }
+  .lb-pillar.left{left:7px;}
+  .lb-pillar.right{right:7px;box-shadow:inset 0 0 6px rgba(0,0,0,.5),-2px 0 8px rgba(8,22,14,.4);}
+  .lb-pillar::before,.lb-pillar::after{
+    content:"";position:absolute;left:-5px;right:-5px;pointer-events:none;
+    background:linear-gradient(180deg,#a9763a,#5e3c18);
+    border:1px solid rgba(243,209,137,.75);
+    box-shadow:0 3px 7px rgba(8,22,14,.5);
+  }
+  .lb-pillar::before{top:-13px;height:15px;border-radius:5px 5px 9px 9px;}
+  .lb-pillar::after{bottom:-10px;height:17px;border-radius:9px 9px 5px 5px;}
+  /* 拱頂兩側垂掛福字燈籠，緩緩輕晃；遊玩中靜止變淡不搶注意力 */
+  .lb-lantern{
+    position:absolute;top:24px;width:36px;height:68px;z-index:4;pointer-events:none;
+    transform-origin:50% 0;animation:lanternSway 5.2s ease-in-out infinite alternate;
+    transition:opacity .6s ease;
+  }
+  .lb-lantern.left{left:27px;}
+  .lb-lantern.right{right:27px;animation-delay:1.6s;}
+  @keyframes lanternSway{from{transform:rotate(-3.2deg);}to{transform:rotate(3.2deg);}}
+  .lb-lantern::before{ /* 吊繩 */
+    content:"";position:absolute;left:50%;top:0;width:2px;height:19px;transform:translateX(-50%);
+    background:repeating-linear-gradient(180deg,rgba(243,209,137,.9) 0 3px,rgba(120,80,25,.9) 3px 6px);
+  }
+  .lb-lantern::after{ /* 流蘇 */
+    content:"";position:absolute;left:50%;top:51px;width:5px;height:16px;transform:translateX(-50%);
+    border-radius:0 0 4px 4px;
+    background:repeating-linear-gradient(90deg,#c0392b 0 1.5px,#e0785f 1.5px 3px);
+    box-shadow:0 2px 5px rgba(8,22,14,.45);
+  }
+  .lb-lantern i{
+    position:absolute;left:50%;top:19px;width:34px;height:29px;transform:translateX(-50%);
+    border-radius:50%/47%;border:1.5px solid rgba(243,209,137,.9);
+    background:
+      repeating-linear-gradient(90deg,rgba(122,32,12,.38) 0 2px,transparent 2px 7px),
+      radial-gradient(ellipse at 38% 30%,#ffb03a 0%,#e65c2e 46%,#b23c1e 100%);
+    box-shadow:0 0 17px rgba(255,150,60,.55),inset 0 -6px 10px rgba(90,20,5,.5);
+  }
+  .lb-lantern i::before,.lb-lantern i::after{
+    content:"";position:absolute;left:50%;transform:translateX(-50%);width:15px;height:5px;
+    background:linear-gradient(180deg,var(--gold2),#96691c);border-radius:2px;
+  }
+  .lb-lantern i::before{top:-4px;}
+  .lb-lantern i::after{bottom:-4px;}
+  .lb-lantern b{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:15px;font-weight:900;color:#ffe9b0;
+    text-shadow:0 1px 2px rgba(90,20,5,.85);
+  }
+  body.playing .lb-pillar,body.playing .lb-lantern{opacity:.5;}
+  body.playing .lb-lantern{animation-play-state:paused;}
   /* 裝飾層固定在面板內（內容捲動時法輪不跟著跑），遊玩中整層變淡低調 */
   .lb-decor{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;transition:opacity .6s ease;}
   body.playing .lb-decor{opacity:.42;}
@@ -522,7 +604,7 @@
   }
   .lb-scroll{
     position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-    padding:17px 15px 13px;
+    padding:38px 28px 42px;
     scrollbar-width:thin;scrollbar-color:rgba(217,169,79,.5) transparent;
   }
   .lb-scroll::-webkit-scrollbar{width:8px;}
@@ -532,6 +614,7 @@
   body.playing .leaderboard-section{pointer-events:none;}
   /* 匾額式標題：深色木匾＋金邊雙框，兩側蓮花 */
   .lb-plaque{
+    position:relative;
     display:flex;align-items:center;justify-content:center;gap:11px;
     width:fit-content;max-width:100%;margin:1px auto 0;padding:8px 20px 10px;
     font-family:var(--serif);font-size:24px;font-weight:900;letter-spacing:.18em;text-indent:.09em;
@@ -541,6 +624,12 @@
     box-shadow:inset 0 0 0 3px rgba(62,40,19,.95),inset 0 0 0 4.5px rgba(217,169,79,.5),
       inset 0 1px 0 rgba(255,236,190,.5),0 9px 20px rgba(8,22,14,.55),0 0 22px rgba(217,169,79,.28);
   }
+  .lb-plaque::before,.lb-plaque::after{ /* 匾額吊鏈，掛在拱頂下 */
+    content:"";position:absolute;top:-26px;width:2.5px;height:24px;pointer-events:none;
+    background:repeating-linear-gradient(180deg,rgba(243,209,137,.95) 0 3.5px,rgba(120,80,25,.9) 3.5px 7px);
+  }
+  .lb-plaque::before{left:21%;transform:rotate(7deg);transform-origin:bottom center;}
+  .lb-plaque::after{right:21%;transform:rotate(-7deg);transform-origin:bottom center;}
   .lb-lotus{width:27px;height:18px;flex:0 0 auto;color:var(--gold2);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));}
   .lb-sub{
     margin:8px 0 1px;text-align:center;font-size:11.5px;font-weight:700;
@@ -750,9 +839,23 @@
     }
     .game-screen{flex:1 1 auto;width:100%;}
     .leaderboard-section{
-      flex:0 0 auto;align-self:center;width:var(--board-w);max-width:100%;border-radius:16px;
+      flex:0 0 auto;align-self:center;width:var(--board-w);max-width:100%;
+      border-radius:115px 115px 20px 20px/62px 62px 20px 20px;
     }
-    .lb-scroll{overflow:hidden;padding:9px 10px 8px;}
+    .leaderboard-section::before{inset:6px;border-radius:107px 107px 16px 16px/56px 56px 16px 16px;}
+    .leaderboard-section::after{height:16px;background-size:26px 16px,26px 16px,auto;background-position:0 0,13px 0,0 0;}
+    .lb-pillar{top:68px;bottom:22px;width:9px;}
+    .lb-pillar.left{left:4px;} .lb-pillar.right{right:4px;}
+    .lb-pillar::before{top:-9px;height:10px;left:-3.5px;right:-3.5px;}
+    .lb-pillar::after{bottom:-7px;height:12px;left:-3.5px;right:-3.5px;}
+    .lb-lantern{top:9px;width:25px;height:48px;}
+    .lb-lantern.left{left:15px;} .lb-lantern.right{right:15px;}
+    .lb-lantern::before{height:12px;}
+    .lb-lantern i{top:12px;width:24px;height:21px;}
+    .lb-lantern b{font-size:11px;}
+    .lb-lantern::after{top:36px;height:11px;width:4px;}
+    .lb-plaque::before,.lb-plaque::after{top:-15px;height:13px;}
+    .lb-scroll{overflow:hidden;padding:17px 17px 21px;}
     .lb-plaque{font-size:16px;padding:4px 15px 5px;gap:8px;border-radius:10px;letter-spacing:.14em;}
     .lb-lotus{width:20px;height:13px;}
     .lb-sub{display:none;}
@@ -792,6 +895,7 @@
     :root{--board-w:min(100%,calc((var(--app-h) - 404px) * 1.12));}
     .sub{display:none;}
     .logo-img{height:94px;}
+    .lb-scroll{padding-top:15px;padding-bottom:19px;}
     .leaderboard-section .msg-row:nth-child(n+2){display:none;}
     .leaderboard-section .lb-row{padding:2px 7px 2px 4px;}
     .controls{margin-top:8px;min-height:48px;}
@@ -804,8 +908,17 @@
       flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;display:grid;
       grid-template-columns:minmax(176px,1fr) auto;column-gap:14px;align-content:center;
     }
-    .leaderboard-section{flex:0 0 224px;align-self:stretch;width:auto;border-radius:16px;}
-    .lb-scroll{overflow:hidden;padding:10px 10px 8px;}
+    .leaderboard-section{flex:0 0 224px;align-self:stretch;width:auto;
+      border-radius:80px 80px 20px 20px/54px 54px 20px 20px;}
+    .leaderboard-section::before{inset:6px;border-radius:73px 73px 16px 16px/48px 48px 16px 16px;}
+    .leaderboard-section::after{height:16px;background-size:26px 16px,26px 16px,auto;background-position:0 0,13px 0,0 0;}
+    .lb-pillar{top:62px;bottom:22px;width:9px;}
+    .lb-pillar.left{left:4px;} .lb-pillar.right{right:4px;}
+    .lb-pillar::before{top:-9px;height:10px;left:-3.5px;right:-3.5px;}
+    .lb-pillar::after{bottom:-7px;height:12px;left:-3.5px;right:-3.5px;}
+    .lb-lantern{display:none;}
+    .lb-plaque::before,.lb-plaque::after{top:-13px;height:11px;}
+    .lb-scroll{overflow:hidden;padding:16px 17px 21px;}
     .lb-plaque{font-size:16px;padding:4px 13px 5px;gap:7px;border-radius:10px;letter-spacing:.12em;}
     .lb-lotus{width:19px;height:13px;}
     .lb-sub{display:none;}
@@ -848,7 +961,7 @@
   @media (prefers-reduced-motion:reduce){
     button.start::after,.card img.face,.bell.show,.board.double,.chip.warn .val,
     h1.logo,.logo-img,.spark,
-    .lb-wheel,.lb-ring,.lb-halo,.lb-particles i,.lb-row.top1::after,.lb-row.top1 .rank::before{animation:none;}
+    .lb-wheel,.lb-ring,.lb-halo,.lb-particles i,.lb-lantern,.lb-row.top1::after,.lb-row.top1 .rank::before{animation:none;}
     .lb-particles{display:none;}
     body::before,body::after{transition:none;}
     .mole,.bubble,.toast,.double-badge,.ink-badge{transition:none;}
@@ -891,6 +1004,9 @@
     <div class="lb-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="lb-clouds top"></div><div class="lb-clouds bottom"></div>
   </div>
+  <div class="lb-pillar left" aria-hidden="true"></div><div class="lb-pillar right" aria-hidden="true"></div>
+  <div class="lb-lantern left" aria-hidden="true"><i><b>福</b></i></div>
+  <div class="lb-lantern right" aria-hidden="true"><i><b>福</b></i></div>
   <div class="lb-scroll">
   <h2 class="lb-plaque"><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg>功德排行榜<svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg></h2>
   <p class="lb-sub">六道輪迴・功德無量</p>
