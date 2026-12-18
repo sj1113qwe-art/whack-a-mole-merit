@@ -1094,77 +1094,49 @@
     from{box-shadow:inset 0 2px 0 rgba(255,236,190,.5),inset 0 0 0 3px rgba(255,248,224,.35),inset 0 -18px 30px rgba(38,78,34,.28),0 0 0 4px #b57f45,0 0 0 6.5px #5e3c18,0 0 20px rgba(255,201,59,.55),0 18px 38px rgba(46,90,30,.45);}
     to{box-shadow:inset 0 2px 0 rgba(255,236,190,.5),inset 0 0 0 3px rgba(255,248,224,.35),inset 0 -18px 30px rgba(38,78,34,.28),0 0 0 4px #b57f45,0 0 0 6.5px #5e3c18,0 0 42px rgba(255,201,59,.9),0 18px 38px rgba(46,90,30,.45);}
   }
-  /* ===== 黑色洞口＋土堆與草地銜接：洞口乾淨無雜草，土堆羽化邊緣＋接地陰影融入草地 ===== */
-  /* 接地陰影：寬而淡的深綠橢圓，往下偏移像陽光下的影子 */
+  /* ===== 土堆圖（用戶提供）：平時完整土堆、破土時黑洞＋飛濺土塊，縮回變回土堆 =====
+     兩圖同寬、底邊對齊；破土圖分前後兩層夾住角色，角色從黑洞中央冒出、
+     下半身被洞口前緣土堆遮住。接地柔影銜接草地。 */
+  .hole{width:100%;height:100%;aspect-ratio:auto;container-type:size;}
   .hole::before{
-    left:-5%;right:-5%;bottom:-10%;height:36%;
-    background:radial-gradient(ellipse at 50% 50%,rgba(22,52,24,.46) 0%,rgba(22,52,24,.28) 46%,transparent 72%);
+    left:-4%;right:-4%;bottom:-9%;height:34%;z-index:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(22,52,24,.44) 0%,rgba(22,52,24,.26) 46%,transparent 72%);
   }
-  /* 洞口：黑色橢圓，深黑漸層＋內陰影做出往下挖的深度感，下緣一道微光是洞口邊緣 */
-  .pit{
-    background:radial-gradient(ellipse at 50% 34%,#1a1a1a 0%,#050505 52%,#000 100%);
-    box-shadow:
-      inset 0 14px 20px rgba(0,0,0,1),
-      inset 0 -4px 6px rgba(255,236,200,.22),
-      inset 8px 0 12px rgba(0,0,0,.8),
-      inset -8px 0 12px rgba(0,0,0,.8),
-      0 0 10px 3px rgba(60,44,24,.28);
-    -webkit-mask-image:none;mask-image:none;
+  .mound-img{
+    position:absolute;left:50%;bottom:-2%;width:min(104cqw,185cqh);max-width:none;
+    transform:translateX(-50%);transform-origin:50% 100%;
+    pointer-events:none;user-select:none;-webkit-user-drag:none;
+    filter:drop-shadow(0 3px 3px rgba(30,60,26,.28));
   }
-  /* 土堆前緣：頂部草色→苔綠→土色漸層融合，左右與底部邊緣遮罩羽化進草地 */
-  .mound{
-    left:1.5%;right:1.5%;bottom:-6%;height:39%;
-    background:
-      radial-gradient(rgba(255,232,190,.18) 1.1px,transparent 1.8px),
-      radial-gradient(ellipse 70% 46% at 50% 6%,rgba(255,240,196,.34) 0%,transparent 70%),
-      radial-gradient(ellipse 46% 60% at 24% 42%,rgba(140,104,58,.5) 0%,transparent 70%),
-      radial-gradient(ellipse 42% 56% at 76% 40%,rgba(110,80,44,.45) 0%,transparent 70%),
-      linear-gradient(180deg,#5da24e 0%,#6f9a48 15%,#8a7a3f 32%,var(--dirt) 54%,var(--dirt2) 100%);
-    background-size:17px 13px,auto,auto,auto,auto;
-    box-shadow:
-      inset 0 3px 5px rgba(255,244,200,.35),
-      inset 0 -11px 16px rgba(0,0,0,.45);
-    -webkit-mask-image:radial-gradient(ellipse 74% 84% at 50% 40%,#000 56%,rgba(0,0,0,.55) 78%,transparent 99%);
-    mask-image:radial-gradient(ellipse 74% 84% at 50% 40%,#000 56%,rgba(0,0,0,.55) 78%,transparent 99%);
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  /* 平時：完整土堆（在角色前方，縮回時角色沉入土堆後） */
+  .mound-img.closed{z-index:3;opacity:1;transition:opacity .13s ease-out .04s,transform .15s ease-out;}
+  .hole.up .mound-img.closed{opacity:0;transform:translateX(-50%) scale(.94,.88);transition:opacity .06s ease-in,transform .1s ease-in;}
+  /* 破土：黑洞圖後層（洞口與飛濺土塊）在角色後方 */
+  .mound-img.open-back{z-index:1;opacity:0;transition:opacity .1s ease-in;}
+  /* 破土：黑洞圖前層只留底部洞口前緣，蓋住角色下半身 */
+  .mound-img.open-front{z-index:3;opacity:0;clip-path:inset(58% 0 0 0);transition:opacity .1s ease-in;}
+  .hole.up .mound-img.open-back,.hole.up .mound-img.open-front{
+    opacity:1;transition:opacity .05s ease-out;
+    animation:moundPop .2s cubic-bezier(.34,1.45,.64,1);
   }
-  /* 洞口不要雜草：移除土堆上下緣的草葉裝飾，只留土堆本身 */
-  .mound::after{content:none;background:none;filter:none;}
-  /* ===== 破土特效：平時完整土堆、無黑洞；角色／道具出現時土堆裂開、黑洞打開冒出，
-     縮回去後黑洞合上、變回完整土堆（開約 .17s、合約 .15s，不影響點擊與計分） ===== */
-  .pit{
-    transform:scale(.55,.06);opacity:0;transform-origin:50% 80%;
-    transition:transform .15s ease-in,opacity .12s ease-in;
+  @keyframes moundPop{
+    0%{transform:translateX(-50%) scale(.9,.82);}
+    55%{transform:translateX(-50%) scale(1.035,1.05);}
+    100%{transform:translateX(-50%) scale(1,1);}
   }
-  .hole.up .pit{
-    transform:scale(1,1);opacity:1;
-    transition:transform .17s cubic-bezier(.34,1.45,.64,1),opacity .07s ease-out;
-  }
-  /* 平時土堆隆起完整一座，出現時沉成洞口前緣 */
-  .mound{height:55%;transition:height .15s ease-in;}
-  .hole.up .mound{height:39%;transition:height .16s ease-out;animation:moundBreak .18s ease-out;}
-  @keyframes moundBreak{
-    0%{transform:translateX(0) scaleY(1);}
-    30%{transform:translateX(-1.6px) scaleY(.96);}
-    55%{transform:translateX(1.6px) scaleY(1.02);}
-    78%{transform:translateX(-.8px) scaleY(.99);}
-    100%{transform:translateX(0) scaleY(1);}
-  }
-  /* 土堆裂紋：破土瞬間放射狀裂開，隨即淡出 */
-  .mound::before{
-    content:"";position:absolute;left:4%;right:4%;top:-6%;height:78%;pointer-events:none;opacity:0;
-    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cg fill='none' stroke='%233a2410' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 8 L44 20 L49 30 L42 42'/%3E%3Cpath d='M50 8 L58 18 L54 29 L62 40'/%3E%3Cpath d='M50 8 L36 14 L28 24 L16 28'/%3E%3Cpath d='M50 8 L66 13 L74 22 L86 26'/%3E%3Cpath d='M44 20 L34 30 L24 34'/%3E%3Cpath d='M58 18 L68 29 L78 33'/%3E%3C/g%3E%3C/svg%3E") center top/100% 100% no-repeat;
-    transform-origin:50% 14%;filter:none;
-  }
-  .hole.up .mound::before{animation:crackFlash .36s ease-out;}
-  @keyframes crackFlash{
-    0%{opacity:0;transform:scale(.55);}
-    22%{opacity:.95;transform:scale(1);}
-    100%{opacity:0;transform:scale(1.14);}
-  }
+  /* 角色裁切線對齊黑洞前緣：冒出位置在洞口中央 */
+  .clip{z-index:2;top:-78%;bottom:33%;}
+  /* 矮格子（手機）時角色跟著縮小，不被土堆埋住 */
+  .mole{width:min(74cqw,150px,165cqh);}
+  .hole.buddha .mole{width:min(65cqw,145cqh);}
+  .hole.fish .mole{width:min(90cqw,150px,175cqh);}
+  .hole.ink .mole{width:min(60cqw,135cqh);}
   /* 物件等黑洞先打開再冒出（敲中／嘲諷動畫不延遲） */
   .hole.up .mole{animation-delay:.055s;animation-fill-mode:backwards;}
   .hole.hit .mole,.hole.mock .mole{animation-delay:0s;}
+  /* 泡泡／飄字跟著角色上移，避免壓到頭 */
+  .bubble{top:-36%;}
+  .plus{top:-12%;}
   /* 破土飛濺的土塊粒子 */
   .particle.dirt{
     clip-path:none;border-radius:46% 54% 60% 40%/55% 45% 60% 40%;
@@ -1172,8 +1144,8 @@
     box-shadow:0 1.5px 2.5px rgba(40,24,8,.45);
   }
   @media (prefers-reduced-motion:reduce){
-    .pit,.mound{transition:none;}
-    .hole.up .mound,.hole.up .mound::before{animation:none;}
+    .mound-img{transition:none;}
+    .hole.up .mound-img.open-back,.hole.up .mound-img.open-front{animation:none;}
   }
   .bubble{
     background:linear-gradient(180deg,#ffffff,#fff6dd);color:#7c4d18;
@@ -1318,6 +1290,230 @@
     .leaves{display:none;}
     .board.double{animation:none;}
   }
+
+  /* ===== 排行榜改版（參考用戶圖）：金色廟宇屋簷＋深紫匾額金字＋粉蓮佛光，
+     奶油面板＋金柱，膠囊列＋皇冠獎牌，法輪低調融入背景 ===== */
+  .leaderboard-section{
+    border:3px solid #c47f17;border-radius:30px;
+    background:
+      radial-gradient(120% 26% at 50% 0%,rgba(255,224,150,.75) 0%,transparent 62%),
+      linear-gradient(180deg,#fffaf0 0%,#fff3d9 52%,#ffecc4 100%);
+    box-shadow:0 0 0 4px rgba(146,64,14,.5),0 0 0 6px rgba(242,183,5,.35),
+      inset 0 0 30px rgba(245,158,11,.13),0 16px 34px rgba(90,58,20,.38);
+  }
+  .leaderboard-section::before{inset:7px;border:1.5px solid rgba(217,154,43,.5);border-radius:24px;}
+  .leaderboard-section::after{
+    height:24px;border-top:1.5px solid rgba(242,183,5,.75);
+    background:
+      radial-gradient(ellipse 16px 21px at 50% 118%,rgba(249,168,212,.95) 52%,rgba(219,39,119,.75) 60%,transparent 66%),
+      radial-gradient(ellipse 16px 21px at 50% 118%,rgba(242,183,5,.65) 52%,transparent 66%),
+      linear-gradient(180deg,#d99a2b,#9a6210);
+    background-size:34px 24px,34px 24px,auto;background-position:0 0,17px 0,0 0;
+    background-repeat:repeat-x,repeat-x,no-repeat;
+  }
+  .lb-lantern{display:none;}
+  .lb-pillar{
+    top:126px;bottom:36px;width:13px;border:1px solid rgba(146,64,14,.75);
+    background:
+      repeating-linear-gradient(180deg,transparent 0 52px,rgba(146,64,14,.4) 52px 55px,transparent 55px 58px),
+      linear-gradient(90deg,#92400e 0%,#d97706 30%,#fde68a 50%,#d97706 70%,#92400e 100%);
+    box-shadow:inset 0 0 5px rgba(90,45,5,.5),2px 0 8px rgba(90,58,20,.3);
+  }
+  .lb-pillar.left{left:8px;} .lb-pillar.right{right:8px;}
+  .lb-pillar::before{ /* 柱頭金球 */
+    top:-22px;left:50%;right:auto;width:20px;height:20px;border-radius:50%;
+    transform:translateX(-50%);border:1.5px solid rgba(146,64,14,.8);
+    background:radial-gradient(circle at 35% 30%,#fff7d6,#f2b705 58%,#b45309 100%);
+    box-shadow:0 3px 7px rgba(90,58,20,.45);
+  }
+  .lb-pillar::after{ /* 柱礎 */
+    bottom:-9px;left:-4px;right:-4px;height:15px;border-radius:6px 6px 8px 8px;
+    border:1px solid rgba(146,64,14,.8);
+    background:linear-gradient(180deg,#f2b705,#b45309);
+  }
+  body.playing .lb-pillar{opacity:.55;}
+  .lb-wheel{stroke:#d97706;opacity:.10;}
+  .lb-wheel .knob{fill:#d97706;}
+  .lb-wheel .petal{fill:rgba(217,119,6,.5);}
+  .lb-halo{top:-56px;background:radial-gradient(ellipse at center,rgba(253,224,71,.5) 0%,rgba(242,183,5,.18) 48%,transparent 72%);}
+  .lb-ring{border-color:rgba(217,154,43,.32);}
+  .lb-clouds{
+    background:
+      radial-gradient(circle at 50% 100%,transparent 9px,rgba(217,154,43,.4) 10px,transparent 11.5px),
+      radial-gradient(circle at 50% 100%,transparent 15px,rgba(236,72,153,.22) 16px,transparent 17.5px),
+      radial-gradient(circle at 50% 100%,transparent 21px,rgba(217,154,43,.18) 22px,transparent 23.5px);
+    background-size:36px 20px;background-repeat:repeat-x;
+  }
+  body.playing .lb-decor{opacity:.3;}
+  body.playing .lb-halo{animation-play-state:paused;}
+
+  /* 屋簷＋匾額固定在面板頂部，內容區自己捲 */
+  .lb-head{position:relative;z-index:2;flex:0 0 auto;padding:9px 18px 0;text-align:center;transition:opacity .6s ease;}
+  body.playing .lb-head{opacity:.92;}
+  .lb-roof{display:block;width:min(314px,100%);height:auto;margin:0 auto -19px;filter:drop-shadow(0 5px 7px rgba(146,64,14,.35));}
+  .official-hint{margin:8px 0 0;text-align:center;font-size:13px;font-weight:700;line-height:1.55;color:#96703f;}
+  .official-hint a{color:#e8730c;font-weight:900;text-underline-offset:2px;}
+  .lb-plaque{
+    width:fit-content;margin:0 auto;padding:7px 28px 9px;gap:10px;
+    font-size:27px;letter-spacing:.15em;text-indent:.08em;border-radius:999px;
+    border:3px solid #f2b705;
+    background:radial-gradient(120% 160% at 50% 0%,#5b3a86 0%,#3d2566 55%,#2a1749 100%);
+    box-shadow:inset 0 0 0 2px rgba(42,23,73,.9),inset 0 0 0 3.5px rgba(242,183,5,.55),
+      inset 0 2px 0 rgba(255,255,255,.22),0 8px 18px rgba(74,44,10,.45),0 0 20px rgba(242,183,5,.35);
+  }
+  .lb-plaque::before,.lb-plaque::after{content:none;}
+  .lb-plaque-text{
+    background:linear-gradient(180deg,#fff7d6 0%,#fde68a 38%,#f2b705 72%,#d97706 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 2px 0 rgba(42,20,2,.65));
+  }
+  .lb-lotus{width:24px;height:16px;color:#f9a8d4;}
+  .lb-sub{margin:7px 0 1px;color:#a16207;font-size:11.5px;text-shadow:0 1px 0 rgba(255,255,255,.85);}
+  .lb-scroll{padding:7px 25px 42px;}
+
+  /* 表頭：排名／玩家／功德值 */
+  .lb-head-row{
+    display:flex;align-items:baseline;padding:2px 14px 4px 17px;
+    font-size:13px;font-weight:900;letter-spacing:.14em;color:#7c4d18;
+  }
+  .lb-head-row .h-player{margin-left:38px;margin-right:auto;}
+
+  /* 膠囊列：皇冠獎牌＋頭像＋暱稱階位＋功德值大字 */
+  .lb-list{padding-top:7px;}
+  .lb-row{
+    display:grid;grid-template-columns:42px 38px minmax(0,1fr) auto;align-items:center;column-gap:8px;
+    overflow:visible;padding:8px 13px 8px 8px;margin-bottom:7px;border-radius:999px;
+    background:linear-gradient(180deg,#ffffff,#fff6e0);
+    border:2px solid #f3d9a4;
+    box-shadow:0 3px 8px rgba(150,101,47,.18),inset 0 -3px 0 rgba(245,158,11,.14);
+    font-size:15px;
+  }
+  .lb-row:nth-child(even){background:linear-gradient(180deg,#fffdf6,#ffefcb);}
+  .lb-row.top1,.lb-row.top2,.lb-row.top3{padding-top:10px;padding-bottom:9px;}
+  .lb-row.top1{
+    background:linear-gradient(90deg,#fff3b0,#ffe27a 70%,#ffd94d);border-color:#f2b705;
+    box-shadow:0 0 16px rgba(242,183,5,.5),inset 0 1.5px 0 rgba(255,255,255,.85);
+  }
+  .lb-row.top2{background:linear-gradient(90deg,#f4f7fb,#dbe4ef);border-color:#aebfd4;box-shadow:0 3px 9px rgba(100,116,139,.25);}
+  .lb-row.top3{background:linear-gradient(90deg,#ffe8d2,#ffd3ac);border-color:#e09a5a;box-shadow:0 3px 9px rgba(180,83,9,.25);}
+  .lb-row .rank{
+    width:38px;height:38px;font-size:17px;color:#7c4d18;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#fdeec9 75%);
+    border:2px solid #e8c87e;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.75),0 2px 5px rgba(150,101,47,.3);
+  }
+  .lb-row.top1 .rank{
+    background:radial-gradient(circle at 35% 28%,#fff7d6,#f2b705 68%,#d97706);color:#5a3405;border-color:#b45309;
+    box-shadow:inset 0 0 0 2.5px rgba(255,247,214,.8),0 0 13px rgba(242,183,5,.8);
+  }
+  .lb-row.top2 .rank{background:radial-gradient(circle at 35% 28%,#ffffff,#c3cfdd 68%,#8fa3ba);color:#334155;border-color:#7d92ad;}
+  .lb-row.top3 .rank{background:radial-gradient(circle at 35% 28%,#ffe9d2,#e59a54 68%,#b45309);color:#4a2405;border-color:#92400e;}
+  .lb-row.top1 .rank::after,.lb-row.top2 .rank::after,.lb-row.top3 .rank::after{content:none;}
+  .lb-row .crown{position:absolute;left:50%;top:-12px;width:21px;height:15px;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(0 1.5px 1.5px rgba(90,58,20,.45));}
+  .lb-row.top1 .crown{color:#f59e0b;} .lb-row.top2 .crown{color:#94a3b8;} .lb-row.top3 .crown{color:#d97706;}
+  .avatar{
+    flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:16px;font-weight:900;line-height:1;
+    border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(217,154,43,.55),0 2px 5px rgba(150,101,47,.3);
+  }
+  .who-wrap{min-width:0;}
+  .lb-row .who{display:block;font-size:15.5px;font-weight:900;color:#5a3a14;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .who-sub{display:flex;align-items:center;gap:6px;margin-top:1px;min-width:0;}
+  .lb-row .meta{font-size:11px;color:#a07c46;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lb-row .pts{font-size:19px;font-weight:900;color:#6b3f12;text-shadow:0 1.5px 0 rgba(255,255,255,.9);white-space:nowrap;}
+  .lb-row .pts-unit{font-size:11px;font-weight:800;color:#a07c46;margin-left:2px;}
+  /* 我的排名：紫色高亮列＋標籤 */
+  .lb-row.mine{
+    background:linear-gradient(90deg,#ede9fe,#ddd0ff);border-color:#8b5cf6;
+    box-shadow:0 0 14px rgba(139,92,246,.4),inset 0 1.5px 0 rgba(255,255,255,.85);
+  }
+  .lb-row.mine .who,.lb-row.mine .pts{color:#4c1d95;}
+  .lb-row.mine .pts-unit{color:#7c5cbf;}
+  .mine-badge{
+    position:absolute;left:15px;top:-9px;z-index:2;pointer-events:none;
+    font-size:10px;font-weight:900;letter-spacing:.12em;line-height:1.6;color:#fff;
+    padding:0 9px;border-radius:999px;background:linear-gradient(180deg,#a78bfa,#7c3aed);
+    border:1.5px solid #fff;box-shadow:0 3px 7px rgba(76,29,149,.4);
+  }
+  .leaderboard-section .lb-row{flex-wrap:nowrap;}
+  .leaderboard-section .lb-row .meta{order:0;flex:0 1 auto;padding-left:0;font-size:11px;}
+
+  /* 留言區同風格 */
+  .lb-title{color:#92400e;}
+  .lb-title::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath fill='%23ec4899' d='M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z'/%3E%3C/svg%3E");}
+  .lb-title::after{background:linear-gradient(90deg,rgba(217,154,43,.6),transparent);}
+  .msg-row{
+    padding:8px 12px;margin-bottom:7px;border-radius:18px;
+    background:linear-gradient(180deg,#ffffff,#fff6e0);border:2px solid #f3d9a4;
+    box-shadow:0 3px 8px rgba(150,101,47,.16);
+  }
+  .msg-row:nth-child(even){background:linear-gradient(180deg,#fffdf6,#ffefcb);}
+  .msg-row::before{content:none;}
+  .msg-head{display:flex;align-items:center;gap:6px;min-width:0;}
+  .msg-head .avatar{width:26px;height:26px;font-size:12px;border-width:2px;}
+  .msg-row .who{font-weight:900;color:#92400e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .msg-row .tier{margin-left:0;}
+  .msg-row .pts{color:#a07c46;font-size:12px;font-weight:800;white-space:nowrap;}
+  .msg-row .when{margin-left:auto;color:#b89a6b;font-size:11.5px;white-space:nowrap;}
+  .msg-text{margin-top:3px;color:#5a3a14;line-height:1.5;word-break:break-word;}
+  .leaderboard-section .msg-row{padding:8px 12px;margin-bottom:7px;}
+  .lb-empty{background:#fff8e6;border:2px dashed #f59e0b;color:#96703f;border-radius:16px;}
+
+  /* 手機精簡版：屋簷縮小、前 5 名膠囊列、留言 2 則，文字不溢出 */
+  @media (max-width:900px){
+    .leaderboard-section{border-radius:24px;}
+    .leaderboard-section::before{inset:5px;border-radius:19px;}
+    .leaderboard-section::after{height:15px;background-size:26px 15px,26px 15px,auto;background-position:0 0,13px 0,0 0;}
+    .lb-pillar{top:78px;bottom:24px;width:8px;}
+    .lb-pillar.left{left:5px;} .lb-pillar.right{right:5px;}
+    .lb-pillar::before{top:-15px;width:14px;height:14px;}
+    .lb-pillar::after{bottom:-7px;height:11px;left:-3px;right:-3px;}
+    .lb-head{padding:6px 14px 0;}
+    .lb-roof{width:min(198px,82%);margin-bottom:-18px;}
+    .lb-plaque{font-size:18px;padding:4px 19px 5px;gap:7px;border-width:2.5px;}
+    .lb-lotus{width:17px;height:12px;}
+    .lb-scroll{padding:4px 15px 19px;}
+    .lb-head-row{font-size:10.5px;padding:1px 8px 2px 11px;letter-spacing:.1em;}
+    .lb-head-row .h-player{margin-left:20px;}
+    .lb-list{padding-top:6px;}
+    .leaderboard-section .lb-row{
+      grid-template-columns:26px 23px minmax(0,1fr) auto;column-gap:5px;
+      padding:3.5px 9px 3.5px 5px;margin-bottom:4px;font-size:12px;
+    }
+    .leaderboard-section .lb-row.top1,.leaderboard-section .lb-row.top2,.leaderboard-section .lb-row.top3{padding-top:5px;padding-bottom:4px;}
+    .leaderboard-section .lb-row .rank{width:24px;height:24px;font-size:12px;border-width:1.5px;}
+    .leaderboard-section .lb-row .crown{width:14px;height:10px;top:-8px;}
+    .leaderboard-section .avatar{width:22px;height:22px;font-size:11px;border-width:2px;}
+    .leaderboard-section .lb-row .who{font-size:12.5px;}
+    .leaderboard-section .who-sub{display:none;}
+    .leaderboard-section .lb-row .pts{font-size:13.5px;}
+    .leaderboard-section .lb-row .pts-unit{font-size:9px;}
+    .mine-badge{left:10px;top:-7px;font-size:9px;padding:0 7px;}
+    .leaderboard-section .lb-title{margin:4px 0 3px;font-size:12px;}
+    .leaderboard-section .msg-row{padding:5px 8px;margin-bottom:4px;font-size:12px;border-radius:13px;}
+    .leaderboard-section .msg-head .avatar{width:20px;height:20px;font-size:10px;}
+    .leaderboard-section .msg-row .when{display:none;}
+    .leaderboard-section .msg-text{
+      display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;line-height:1.4;
+    }
+  }
+  /* 橫向手機右欄：再窄一階，藏頭像與階位 */
+  @media (max-height:500px) and (min-width:560px){
+    .leaderboard-section{border-radius:22px;}
+    .leaderboard-section::before{inset:5px;border-radius:17px;}
+    .lb-pillar{top:70px;bottom:24px;width:8px;}
+    .lb-head{padding:5px 10px 0;}
+    .lb-roof{width:min(158px,92%);margin-bottom:-15px;}
+    .lb-plaque{font-size:15.5px;padding:3px 15px 4px;gap:6px;}
+    .lb-lotus{width:15px;height:10px;}
+    .lb-scroll{padding:3px 14px 19px;}
+    .lb-head-row{font-size:10px;padding:1px 7px 2px 9px;}
+    .lb-head-row .h-player{margin-left:12px;}
+    .leaderboard-section .lb-row{grid-template-columns:25px minmax(0,1fr) auto;column-gap:5px;padding:3px 8px 3px 5px;margin-bottom:3.5px;}
+    .leaderboard-section .lb-row .avatar{display:none;}
+    .leaderboard-section .lb-row .who{font-size:12px;}
+    .leaderboard-section .lb-row .pts{font-size:12.5px;}
+  }
 </style>
 </head>
 <body>
@@ -1357,12 +1553,51 @@
   <div class="lb-pillar left" aria-hidden="true"></div><div class="lb-pillar right" aria-hidden="true"></div>
   <div class="lb-lantern left" aria-hidden="true"><i><b>福</b></i></div>
   <div class="lb-lantern right" aria-hidden="true"><i><b>福</b></i></div>
+  <div class="lb-head">
+   <svg class="lb-roof" viewBox="0 0 340 88" aria-hidden="true">
+    <defs>
+      <linearGradient id="lbGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fde68a"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#c47f17"/>
+      </linearGradient>
+      <linearGradient id="lbLotus" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fbcfe8"/><stop offset="1" stop-color="#ec4899"/>
+      </linearGradient>
+    </defs>
+    <g fill="#fcd34d" opacity=".55">
+      <path d="M170 34 L158 2 L170 10 L182 2 Z"/>
+      <path d="M170 34 L132 8 L146 12 L152 0 Z" transform="rotate(-14 170 34)"/>
+      <path d="M170 34 L208 8 L194 12 L188 0 Z" transform="rotate(14 170 34)"/>
+      <path d="M170 34 L112 22 L128 24 L128 10 Z" transform="rotate(-16 170 34)"/>
+      <path d="M170 34 L228 22 L212 24 L212 10 Z" transform="rotate(16 170 34)"/>
+    </g>
+    <g fill="url(#lbLotus)" stroke="#db2777" stroke-width="1.4">
+      <path d="M170 3c8.5 10 8.5 21 0 30-8.5-9-8.5-20 0-30z"/>
+      <path d="M170 3c8.5 10 8.5 21 0 30-8.5-9-8.5-20 0-30z" transform="rotate(-34 170 33)"/>
+      <path d="M170 3c8.5 10 8.5 21 0 30-8.5-9-8.5-20 0-30z" transform="rotate(34 170 33)"/>
+      <path d="M170 8c7 8.5 7 17.5 0 25-7-7.5-7-16.5 0-25z" transform="rotate(-62 170 33)"/>
+      <path d="M170 8c7 8.5 7 17.5 0 25-7-7.5-7-16.5 0-25z" transform="rotate(62 170 33)"/>
+    </g>
+    <path d="M138 36q32 12 64 0q-6 10-32 10t-32-10z" fill="#f9a8d4" stroke="#db2777" stroke-width="1.4"/>
+    <path d="M64 52q10-22 38-24h136q28 2 38 24q-30 8-106 8t-106-8z" fill="url(#lbGold)" stroke="#92400e" stroke-width="2"/>
+    <path d="M16 58q-6-20 14-26q8 14 34 18q52 8 106 8t106-8q26-4 34-18q20 6 14 26q-24 12-70 12H86q-46 0-70-12z" fill="url(#lbGold)" stroke="#92400e" stroke-width="2.2"/>
+    <g fill="none" stroke="rgba(146,64,14,.4)" stroke-width="2">
+      <path d="M78 54q4 8 2 14M116 58q3 6 2 11M154 60q2 5 1 10M186 60q-1 5 1 10M224 58q-1 5 2 11M262 54q-2 6 2 14"/>
+      <path d="M104 34q3 9 1 17M142 31q2 10 1 21M198 31q-1 11 1 21M236 34q-2 8 1 17"/>
+    </g>
+    <circle cx="28" cy="38" r="6" fill="url(#lbGold)" stroke="#92400e" stroke-width="1.8"/>
+    <circle cx="312" cy="38" r="6" fill="url(#lbGold)" stroke="#92400e" stroke-width="1.8"/>
+    <rect x="56" y="68" width="228" height="10" rx="5" fill="#b45309" stroke="#92400e" stroke-width="1.6"/>
+    <g fill="none" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round">
+      <path d="M66 73q6-5 11 0q-4 4-8 1M274 73q-6-5-11 0q4 4 8 1"/>
+    </g>
+   </svg>
+   <h2 class="lb-plaque"><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg><span class="lb-plaque-text">功德排行榜</span><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg></h2>
+   <p class="lb-sub">六道輪迴・功德無量</p>
+  </div>
   <div class="lb-scroll">
-  <h2 class="lb-plaque"><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg>功德排行榜<svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg></h2>
-  <p class="lb-sub">六道輪迴・功德無量</p>
   <div class="lb-cols">
    <div class="lb-col">
-    <div class="lb-title">前 10 名</div>
+    <div class="lb-head-row"><span>排名</span><span class="h-player">玩家</span><span>功德值</span></div>
     <div class="lb-list"><div class="lb-empty">排行榜讀取中…</div></div>
    </div>
    <div class="lb-col">
@@ -1389,6 +1624,7 @@
       <input id="msgInput" type="text" maxlength="60" placeholder="嗆一下地鼠，或嗆一下朋友">
       <button class="submit-btn" id="submitBtn">送出成績上排行榜</button>
       <p class="submit-status" id="submitStatus" aria-live="polite"></p>
+      <p class="official-hint" id="officialHint" hidden>預覽環境可能擋外部連線、送不出成績，請到<a href="https://sj1113qwe-art.github.io/whack-a-mole-merit/" target="_blank" rel="noopener">正式版連結</a>遊玩上榜。</p>
     </div>
     <button class="start" id="againBtn">再來一局</button>
     <div class="lb-title">功德排行榜 前 10 名</div>
@@ -1431,7 +1667,7 @@ var board=document.getElementById("board");
 var holes=[];
 for(var i=0;i<16;i++){
   var h=document.createElement("div"); h.className="hole"; h.dataset.idx=i; h.setAttribute("role","button"); h.setAttribute("aria-label","洞口 "+(i+1)); h.tabIndex=0;
-  h.innerHTML='<div class="pit"></div><div class="clip"><img class="mole" alt="地鼠" draggable="false"></div><div class="mound"></div><div class="bubble"></div><div class="plus">功德 +10</div><div class="bell"></div>';
+  h.innerHTML='<img class="mound-img open-back" src="assets/mound-open.svg" alt="" draggable="false"><div class="clip"><img class="mole" alt="地鼠" draggable="false"></div><img class="mound-img open-front" src="assets/mound-open.svg" alt="" draggable="false"><img class="mound-img closed" src="assets/mound-closed.svg" alt="" draggable="false"><div class="bubble"></div><div class="plus">功德 +10</div><div class="bell"></div>';
   board.appendChild(h);
   holes.push({el:h, img:h.querySelector(".mole"), bubble:h.querySelector(".bubble"), plus:h.querySelector(".plus"), bell:h.querySelector(".bell"), state:"idle", kind:null, timers:[]});
 }
@@ -1588,7 +1824,7 @@ function spawnDirt(hole,count){
     var s=6+Math.random()*7;
     el.style.width=s+"px"; el.style.height=(s*0.82)+"px";
     el.style.margin=(-s/2)+"px 0 0 "+(-s/2)+"px";
-    el.style.top="54%";
+    el.style.top="58%";
     hole.el.appendChild(el);
     var ang=(-170+Math.random()*160)*Math.PI/180;
     var dist=30+Math.random()*46;
@@ -2122,19 +2358,49 @@ function tierTag(score){
   var t=tierOf(score);
   return makeEl("span","tier "+t.cls,t.label);
 }
+/* 頭像圓框：暱稱首字＋依名字決定的柔和底色 */
+function avatarEl(name){
+  var s=String(name||"無名氏");
+  var first=Array.from(s)[0]||"無";
+  var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%360;
+  var el=makeEl("span","avatar",first);
+  el.setAttribute("aria-hidden","true");
+  el.style.background="hsl("+h+",78%,84%)";
+  el.style.color="hsl("+h+",55%,30%)";
+  return el;
+}
+function crownEl(){
+  var el=makeEl("span","crown");
+  el.setAttribute("aria-hidden","true");
+  el.innerHTML='<svg viewBox="0 0 24 17" width="100%" height="100%"><path fill="currentColor" stroke="rgba(90,58,20,.55)" stroke-width="1" d="M2 15 L3.5 5 L8.5 9.5 L12 2.5 L15.5 9.5 L20.5 5 L22 15 Z"/><rect x="2" y="14.6" width="20" height="2.2" rx="1" fill="currentColor"/></svg>';
+  return el;
+}
 function renderLeaderboard(lb){
+  var myName=(nickInput.value||"").trim(); /* 本機記住的暱稱在榜上就紫色高亮 */
   document.querySelectorAll(".lb-list").forEach(function(box){
     if(!lb.length){ emptyBox(box,"還沒有人上榜，來當第一名！"); return; }
     box.innerHTML="";
     lb.slice(0,10).forEach(function(r,i){
-      var row=makeEl("div","lb-row"+(i<3?" top"+(i+1):"")); /* 前三名金銀銅徽章 */
+      var name=r.name||r.nickname||"無名氏";
+      var mine=!!myName && String(name).trim()===myName;
+      var row=makeEl("div","lb-row"+(i<3?" top"+(i+1):"")+(mine?" mine":"")); /* 前三名金銀銅獎牌 */
       row.style.animationDelay=(i*45)+"ms";                  /* 逐列淡入 */
-      row.appendChild(makeEl("span","rank",String(i+1)));
-      row.appendChild(escText(makeEl("span","who"),r.name||r.nickname||"無名氏"));
-      row.appendChild(tierTag(r.score));
-      row.appendChild(makeEl("span","meta",
+      if(mine) row.appendChild(makeEl("span","mine-badge","我的排名"));
+      var rank=makeEl("span","rank",String(i+1));
+      if(i<3) rank.appendChild(crownEl());
+      row.appendChild(rank);
+      row.appendChild(avatarEl(name));
+      var whoWrap=makeEl("span","who-wrap");
+      whoWrap.appendChild(escText(makeEl("span","who"),name));
+      var sub=makeEl("span","who-sub");
+      sub.appendChild(tierTag(r.score));
+      sub.appendChild(makeEl("span","meta",
         "敲中 "+(Number(r.hits)||0)+"・"+(Number(r.combo!=null?r.combo:r.maxCombo)||0)+" 連擊"));
-      row.appendChild(makeEl("span","pts",(Number(r.score)||0)+" 分"));
+      whoWrap.appendChild(sub);
+      row.appendChild(whoWrap);
+      var pts=makeEl("span","pts",(Number(r.score)||0).toLocaleString("en-US"));
+      pts.appendChild(makeEl("span","pts-unit","分"));
+      row.appendChild(pts);
       box.appendChild(row);
     });
   });
@@ -2145,13 +2411,17 @@ function renderMessages(msgs){
     if(!withMsg.length){ emptyBox(box,"還沒有留言，打完一局來留第一句。"); return; }
     box.innerHTML="";
     withMsg.forEach(function(m,i){
+      var name=m.name||m.nickname||"無名氏";
       var row=makeEl("div","msg-row");
       row.style.animationDelay=(Math.min(i,8)*45)+"ms";
-      row.appendChild(escText(makeEl("span","who"),m.name||m.nickname||"無名氏"));
-      row.appendChild(tierTag(m.score));
-      row.appendChild(makeEl("span","pts","（"+(Number(m.score)||0)+" 分）"));
-      row.appendChild(makeEl("span","when",fmtTime(m.time)?" "+fmtTime(m.time):""));
-      row.appendChild(escText(makeEl("div"),m.message));
+      var head=makeEl("div","msg-head");
+      head.appendChild(avatarEl(name));
+      head.appendChild(escText(makeEl("span","who"),name));
+      head.appendChild(tierTag(m.score));
+      head.appendChild(makeEl("span","pts",(Number(m.score)||0).toLocaleString("en-US")+" 分"));
+      head.appendChild(makeEl("span","when",fmtTime(m.time)));
+      row.appendChild(head);
+      row.appendChild(escText(makeEl("div","msg-text"),m.message));
       box.appendChild(row);
     });
   });
@@ -2173,11 +2443,18 @@ function loadBoard(){
     .then(function(data){ boardLoading=false; if(data&&data.ok){ renderBoard(data); return data; } renderBoardError(); return null; })
     .catch(function(){ boardLoading=false; renderBoardError(); return null; });
 }
+var officialHint=document.getElementById("officialHint");
+/* 不在正式版網域（例如預覽面板）時先提醒：預覽環境可能擋外部連線 */
+function refreshOfficialHint(){
+  if(officialHint) officialHint.hidden=(location.hostname==="sj1113qwe-art.github.io");
+}
+refreshOfficialHint();
 function resetSubmit(){
   submitted=false;
   submitBtn.disabled=false; submitBtn.textContent="送出成績上排行榜";
   submitStatus.textContent=""; submitStatus.classList.remove("err");
   msgInput.value="";
+  refreshOfficialHint();
 }
 function submitScore(){
   if(submitted) return;
@@ -2191,23 +2468,44 @@ function submitScore(){
   var payload={name:name,nickname:name,score:Math.max(0,score),hits:hits,combo:maxCombo,maxCombo:maxCombo,message:message};
   submitBtn.disabled=true; submitBtn.textContent="送出中…";
   submitStatus.textContent=""; submitStatus.classList.remove("err");
-  /* text/plain 為簡單請求，不觸發 CORS 預檢；Apps Script 端照樣 JSON.parse */
-  fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
-    .then(function(r){ return r.text(); })
+  /* text/plain 為簡單請求，不觸發 CORS 預檢；Apps Script 端照樣 JSON.parse。
+     跟隨 302 轉址到 googleusercontent 讀回應；回應解析容錯（非 JSON 也算送達，
+     只有明確 ok:false 才視為失敗）。失敗自動重試一次。 */
+  function postOnce(){
+    return fetch(API_URL,{method:"POST",redirect:"follow",
+      headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)})
+      .then(function(r){ return r.text().then(function(t){ return {status:r.status,text:t}; }); })
+      .then(function(res){
+        var data=null; try{ data=JSON.parse(res.text); }catch(e){}
+        if(data && data.ok===false) throw new Error("rejected");
+        if(res.status>=400 && !data) throw new Error("http "+res.status);
+        return true;
+      });
+  }
+  function entryOnBoard(){
+    return loadBoard().then(function(data){
+      return !!(data&&((data.leaderboard||[]).concat(data.messages||[])).some(function(r){
+        return (r.name||r.nickname)===name && Number(r.score)===payload.score;
+      }));
+    });
+  }
+  postOnce()
+    .catch(function(){
+      /* 回應被擋不代表沒送進去：先查榜單確認，真的沒有才重試一次 */
+      return entryOnBoard().then(function(found){
+        if(found) return true;
+        return new Promise(function(res){ setTimeout(res,900); }).then(postOnce);
+      });
+    })
     .then(function(){ return loadBoard(); })
     .then(function(){ markSubmitted(); })
     .catch(function(){
-      /* 回應被擋不代表沒送進去：刷新榜單確認，真的沒有才讓玩家重送 */
-      loadBoard().then(function(data){
-        var found=data&&((data.leaderboard||[]).concat(data.messages||[])).some(function(r){
-          return (r.name||r.nickname)===name && Number(r.score)===payload.score;
-        });
-        if(found){ markSubmitted(); }
-        else{
-          submitBtn.disabled=false; submitBtn.textContent="送出成績上排行榜";
-          submitStatus.textContent="送出失敗，網路不穩，請再試一次。";
-          submitStatus.classList.add("err");
-        }
+      entryOnBoard().then(function(found){
+        if(found){ markSubmitted(); return; }
+        submitBtn.disabled=false; submitBtn.textContent="送出成績上排行榜";
+        submitStatus.textContent="送出失敗，網路不穩，請再試一次。";
+        submitStatus.classList.add("err");
+        if(officialHint) officialHint.hidden=false; /* 顯示正式版連結 */
       });
     });
   function markSubmitted(){
