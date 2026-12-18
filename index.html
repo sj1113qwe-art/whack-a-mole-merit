@@ -22,7 +22,7 @@
     /* svh = 網址列展開時的穩定高度，網址列伸縮時棋盤不會跟著跳 */
     --app-h:100vh; --app-h:100svh;
     /* 棋盤寬度：桌面左右並排時依高度縮放，洞距不被壓扁 */
-    --board-w:min(620px,100%,calc((var(--app-h) - 252px) * 1.05));
+    --board-w:min(620px,100%,calc((var(--app-h) - 306px) * 1.05));
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   /* 整頁一屏鎖定不捲動：開始畫面與遊玩中排行榜都同屏可見 */
@@ -74,25 +74,40 @@
   }
   .game-screen>*{flex-shrink:0;width:100%;}
 
-  /* ===== 標題與 HUD ===== */
+  /* ===== 遊戲 Logo 標題圖：彈跳進場＋輕微漂浮，負邊距收斂高度不擠壓棋盤 ===== */
   .game-screen>h1{width:fit-content;max-width:100%;}
-  h1{
-    margin:0;text-align:center;font-size:clamp(30px,6vw,40px);line-height:1.15;letter-spacing:.08em;
-    padding:8px 30px 11px;border-radius:18px;
-    background-color:rgba(74,50,26,.82);
-    background-image:linear-gradient(180deg,rgba(122,84,44,.55),rgba(62,40,20,.35));
-    border:1.5px solid rgba(255,224,160,.55);
-    box-shadow:inset 0 1px 0 rgba(255,236,190,.45),inset 0 -8px 14px rgba(0,0,0,.28),0 12px 26px rgba(28,52,28,.45);
-    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
-    font-family:var(--serif);font-weight:900;color:#ffe9b0;
-    text-shadow:0 2px 0 rgba(96,62,12,.95),0 4px 12px rgba(0,0,0,.5);
+  h1.logo{
+    position:relative;margin:-6px 0 -14px;line-height:0;
+    animation:logoIn .65s var(--ease-pop) both;
   }
-  h1 .red{color:#ffb59d;text-shadow:0 2px 0 rgba(120,40,24,.95),0 4px 12px rgba(0,0,0,.5);}
+  @keyframes logoIn{
+    0%{opacity:0;transform:translateY(-30px) scale(.8) rotate(-2.5deg);}
+    60%{opacity:1;transform:translateY(4px) scale(1.045) rotate(.7deg);}
+    100%{opacity:1;transform:translateY(0) scale(1) rotate(0deg);}
+  }
+  .logo-img{
+    display:block;height:150px;width:auto;max-width:78vw;object-fit:contain;
+    filter:drop-shadow(0 10px 16px rgba(20,44,24,.5));
+    animation:logoFloat 3.4s ease-in-out 0.7s infinite alternate;
+  }
+  @keyframes logoFloat{from{transform:translateY(0) rotate(-.4deg);}to{transform:translateY(-5px) rotate(.4deg);}}
+  .spark{
+    position:absolute;width:14px;height:14px;pointer-events:none;z-index:2;
+    background:radial-gradient(circle at 40% 35%,#fff8dc,var(--gold) 72%);
+    clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+    animation:sparkTwinkle 2.2s ease-in-out infinite;
+  }
+  .spark.s1{left:-8px;top:16%;}
+  .spark.s2{right:-6px;bottom:20%;width:11px;height:11px;animation-delay:1.1s;}
+  @keyframes sparkTwinkle{0%,100%{opacity:.25;transform:scale(.6) rotate(0deg);}50%{opacity:1;transform:scale(1.15) rotate(40deg);}}
+  /* 遊玩中標題靜止，不跟棋盤搶注意力 */
+  body.playing .logo-img,body.playing .spark{animation-play-state:paused;}
   .game-screen>.sub{width:fit-content;max-width:100%;}
   .sub{
-    text-align:center;margin:7px 0 9px;padding:3px 16px;border-radius:99px;
-    font-size:13.5px;font-weight:700;line-height:1.35;color:#2e4a2a;letter-spacing:.04em;
-    background:rgba(255,252,238,.78);border:1px solid rgba(255,255,255,.65);
+    position:relative;z-index:1;
+    text-align:center;margin:5px 0 9px;padding:3px 16px;border-radius:99px;
+    font-size:13px;font-weight:700;line-height:1.35;color:#2e4a2a;letter-spacing:.06em;
+    background:rgba(255,252,238,.85);border:1px solid rgba(255,255,255,.65);
     box-shadow:0 5px 14px rgba(28,52,28,.28);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
   }
@@ -431,78 +446,211 @@
     filter:drop-shadow(0 7px 9px rgba(0,0,0,.55));will-change:transform;
   }
 
-  /* ===== 排行榜與留言（同屏面板＋結算卡共用列樣式） ===== */
+  /* ===== 排行榜與留言：功德輪迴主題（法輪慢轉、佛光、蓮花、祥雲紋、香火微粒） ===== */
   .leaderboard-section{
-    flex:0 0 330px;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    position:relative;flex:0 0 330px;align-self:stretch;min-height:0;overflow:hidden;
+    display:flex;flex-direction:column;
     background:
-      radial-gradient(120% 40% at 50% 0%, rgba(217,169,79,.14) 0%, transparent 60%),
-      linear-gradient(180deg,var(--panel),var(--panel2));
-    border:1.5px solid var(--line);border-radius:22px;padding:14px 14px 10px;
+      radial-gradient(120% 34% at 50% 0%, rgba(243,209,137,.20) 0%, transparent 62%),
+      linear-gradient(180deg,rgba(26,54,38,.86) 0%,rgba(20,46,44,.88) 52%,rgba(24,36,62,.90) 100%);
+    border:1.5px solid rgba(217,169,79,.6);border-radius:22px;
     backdrop-filter:blur(12px) saturate(1.18);-webkit-backdrop-filter:blur(12px) saturate(1.18);
-    box-shadow:inset 0 1px 0 rgba(243,209,137,.35),var(--shadow-panel);
+    box-shadow:inset 0 0 0 1px rgba(243,209,137,.22),inset 0 0 34px rgba(10,24,18,.55),var(--shadow-panel);
+  }
+  /* 裝飾層固定在面板內（內容捲動時法輪不跟著跑），遊玩中整層變淡低調 */
+  .lb-decor{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit;transition:opacity .6s ease;}
+  body.playing .lb-decor{opacity:.42;}
+  .lb-halo{
+    position:absolute;left:50%;top:-84px;width:360px;height:250px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center,rgba(243,209,137,.36) 0%,rgba(217,169,79,.13) 46%,transparent 72%);
+    animation:haloPulse 5.5s ease-in-out infinite alternate;
+  }
+  @keyframes haloPulse{from{opacity:.65;}to{opacity:1;}}
+  /* 輪迴之輪：金色法輪在標題後方緩慢旋轉，低透明度不干擾閱讀 */
+  .lb-wheel{
+    position:absolute;left:50%;top:-158px;width:440px;height:440px;opacity:.17;
+    fill:none;stroke:var(--gold2);stroke-width:2;
+    animation:wheelSpin 90s linear infinite;
+  }
+  @keyframes wheelSpin{from{transform:translateX(-50%) rotate(0deg);}to{transform:translateX(-50%) rotate(360deg);}}
+  .lb-wheel .knob{fill:var(--gold2);stroke:none;}
+  .lb-wheel .petal{fill:rgba(217,169,79,.6);stroke:none;}
+  .lb-wheel .dash{stroke-dasharray:3 7;opacity:.8;}
+  /* 右下角反向慢轉的虛線輪環，與主法輪呼應 */
+  .lb-ring{
+    position:absolute;right:-118px;bottom:-118px;width:300px;height:300px;border-radius:50%;
+    border:1.5px dashed rgba(217,169,79,.34);opacity:.55;
+    animation:ringSpin 75s linear infinite;
+  }
+  .lb-ring::before{content:"";position:absolute;inset:20px;border-radius:50%;border:1.5px dotted rgba(243,209,137,.3);}
+  .lb-ring::after{content:"";position:absolute;inset:52px;border-radius:50%;border:1px solid rgba(217,169,79,.22);}
+  @keyframes ringSpin{from{transform:rotate(0deg);}to{transform:rotate(-360deg);}}
+  /* 祥雲紋（青海波弧紋）上下邊飾 */
+  .lb-clouds{
+    position:absolute;left:0;right:0;height:20px;opacity:.85;
+    background:
+      radial-gradient(circle at 50% 100%,transparent 9px,rgba(217,169,79,.42) 10px,transparent 11.5px),
+      radial-gradient(circle at 50% 100%,transparent 15px,rgba(217,169,79,.28) 16px,transparent 17.5px),
+      radial-gradient(circle at 50% 100%,transparent 21px,rgba(217,169,79,.16) 22px,transparent 23.5px);
+    background-size:36px 20px;background-repeat:repeat-x;
+  }
+  .lb-clouds.top{top:0;}
+  .lb-clouds.bottom{bottom:0;transform:scaleY(-1);}
+  /* 香火微粒：金色光點緩緩上升 */
+  .lb-particles i{
+    position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;opacity:0;
+    background:radial-gradient(circle at 40% 35%,#fff8dc,var(--gold) 75%);
+    box-shadow:0 0 7px rgba(243,209,137,.85);
+    animation:emberRise 11s linear infinite;
+  }
+  .lb-particles i:nth-child(1){left:9%;--sway:16px;animation-duration:10s;}
+  .lb-particles i:nth-child(2){left:21%;--sway:-13px;animation-duration:13s;animation-delay:2.4s;width:4px;height:4px;}
+  .lb-particles i:nth-child(3){left:34%;--sway:20px;animation-duration:11.5s;animation-delay:5s;}
+  .lb-particles i:nth-child(4){left:47%;--sway:-18px;animation-duration:14s;animation-delay:1.2s;width:4px;height:4px;}
+  .lb-particles i:nth-child(5){left:58%;--sway:12px;animation-duration:10.5s;animation-delay:3.8s;}
+  .lb-particles i:nth-child(6){left:69%;--sway:-15px;animation-duration:12.5s;animation-delay:6.4s;width:6px;height:6px;}
+  .lb-particles i:nth-child(7){left:79%;--sway:18px;animation-duration:11s;animation-delay:.6s;width:4px;height:4px;}
+  .lb-particles i:nth-child(8){left:88%;--sway:-11px;animation-duration:13.5s;animation-delay:4.6s;}
+  .lb-particles i:nth-child(9){left:15%;--sway:10px;animation-duration:12s;animation-delay:8s;width:4px;height:4px;}
+  .lb-particles i:nth-child(10){left:93%;--sway:-17px;animation-duration:10.8s;animation-delay:7.2s;width:4px;height:4px;}
+  @keyframes emberRise{
+    0%{opacity:0;transform:translate3d(0,0,0);}
+    12%{opacity:.85;}
+    55%{opacity:.6;transform:translate3d(var(--sway,12px),-300px,0);}
+    88%{opacity:.25;}
+    100%{opacity:0;transform:translate3d(calc(var(--sway,12px) * -0.6),-560px,0);}
+  }
+  .lb-scroll{
+    position:relative;z-index:1;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:17px 15px 13px;
     scrollbar-width:thin;scrollbar-color:rgba(217,169,79,.5) transparent;
   }
-  .leaderboard-section::-webkit-scrollbar{width:8px;}
-  .leaderboard-section::-webkit-scrollbar-thumb{background:rgba(217,169,79,.45);border-radius:99px;}
-  .leaderboard-section::-webkit-scrollbar-track{background:transparent;}
+  .lb-scroll::-webkit-scrollbar{width:8px;}
+  .lb-scroll::-webkit-scrollbar-thumb{background:rgba(217,169,79,.45);border-radius:99px;}
+  .lb-scroll::-webkit-scrollbar-track{background:transparent;}
   /* 遊玩中排行榜只看不摸：不攔截點擊、不擋棋盤 */
   body.playing .leaderboard-section{pointer-events:none;}
-  .leaderboard-section h2{
-    display:flex;align-items:center;gap:12px;
-    margin:0 0 2px;text-align:center;font-size:24px;color:var(--gold2);letter-spacing:.08em;
-    font-family:var(--serif);text-shadow:0 2px 0 rgba(96,62,12,.85);
+  /* 匾額式標題：深色木匾＋金邊雙框，兩側蓮花 */
+  .lb-plaque{
+    display:flex;align-items:center;justify-content:center;gap:11px;
+    width:fit-content;max-width:100%;margin:1px auto 0;padding:8px 20px 10px;
+    font-family:var(--serif);font-size:24px;font-weight:900;letter-spacing:.18em;text-indent:.09em;
+    color:#ffe9b0;text-shadow:0 2px 0 rgba(96,62,12,.9),0 3px 9px rgba(0,0,0,.55);
+    background:linear-gradient(180deg,rgba(102,68,34,.94),rgba(62,40,19,.96));
+    border:1.5px solid rgba(243,209,137,.75);border-radius:13px;
+    box-shadow:inset 0 0 0 3px rgba(62,40,19,.95),inset 0 0 0 4.5px rgba(217,169,79,.5),
+      inset 0 1px 0 rgba(255,236,190,.5),0 9px 20px rgba(8,22,14,.55),0 0 22px rgba(217,169,79,.28);
   }
-  .leaderboard-section h2::before,.leaderboard-section h2::after{
-    content:"";flex:1;height:1px;
-    background:linear-gradient(90deg,transparent,rgba(217,169,79,.65));
+  .lb-lotus{width:27px;height:18px;flex:0 0 auto;color:var(--gold2);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));}
+  .lb-sub{
+    margin:8px 0 1px;text-align:center;font-size:11.5px;font-weight:700;
+    letter-spacing:.44em;text-indent:.44em;color:rgba(243,209,137,.78);
+    text-shadow:0 1px 4px rgba(0,0,0,.6);
   }
-  .leaderboard-section h2::after{background:linear-gradient(90deg,rgba(217,169,79,.65),transparent);}
   .lb-title{
     display:flex;align-items:center;gap:7px;
-    font-size:15px;font-weight:900;color:var(--gold2);letter-spacing:.1em;margin:14px 0 8px;text-align:left;
-    font-family:var(--serif);
+    font-size:15px;font-weight:900;color:var(--gold2);letter-spacing:.12em;margin:14px 0 8px;text-align:left;
+    font-family:var(--serif);text-shadow:0 1px 0 rgba(96,62,12,.8);
   }
-  .lb-title::before{content:"◆";font-size:9px;color:var(--gold);}
-  .lb-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(215,230,200,.35),transparent);}
-  .leaderboard-section .lb-title{margin:10px 0 6px;font-size:15px;}
+  .lb-title::before{
+    content:"";flex:0 0 auto;width:16px;height:11px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath fill='%23d9a94f' d='M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
+  .lb-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(217,169,79,.5),transparent);}
+  .leaderboard-section .lb-title{margin:11px 0 7px;font-size:15px;}
   .lb-list,.msg-list{text-align:left;margin:0 0 6px;}
   .lb-row{
-    display:flex;align-items:center;gap:9px;padding:6px 10px 6px 7px;border-radius:11px;margin-bottom:5px;
-    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.05);
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;gap:9px;padding:6px 10px 6px 8px;border-radius:11px;margin-bottom:5px;
+    background:linear-gradient(90deg,rgba(255,248,224,.07),rgba(255,255,255,.02));
+    border:1px solid rgba(243,209,137,.15);
     font-size:15px;animation:rowIn .45s cubic-bezier(.22,.9,.36,1) both;
   }
-  .lb-row:nth-child(even){background:rgba(255,255,255,.025);}
+  .lb-row:nth-child(even){background:linear-gradient(90deg,rgba(255,248,224,.04),rgba(255,255,255,.01));}
   @keyframes rowIn{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
   .lb-row .rank{
-    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    position:relative;z-index:0;flex:0 0 auto;width:27px;height:27px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
     font-weight:900;font-size:13px;color:var(--muted);
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.08);border:1px solid rgba(243,209,137,.22);
     font-variant-numeric:tabular-nums;
   }
-  .lb-row.top1{background:linear-gradient(90deg,rgba(217,169,79,.24),rgba(217,169,79,.08));border-color:rgba(217,169,79,.6);}
-  .lb-row.top1 .rank{background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 72%);color:#3a2405;border-color:transparent;box-shadow:0 2px 8px rgba(217,169,79,.55);}
-  .lb-row.top2{background:linear-gradient(90deg,rgba(199,208,224,.16),rgba(199,208,224,.05));border-color:rgba(199,208,224,.4);}
-  .lb-row.top2 .rank{background:radial-gradient(circle at 35% 30%,#f4f7fc,#9aa3b5 75%);color:#232838;border-color:transparent;}
-  .lb-row.top3{background:linear-gradient(90deg,rgba(201,138,90,.18),rgba(201,138,90,.05));border-color:rgba(201,138,90,.45);}
-  .lb-row.top3 .rank{background:radial-gradient(circle at 35% 30%,#f0c39a,#a96a3f 75%);color:#2e1a0c;border-color:transparent;}
+  /* 前三名蓮花座：名次徽章下方一朵小蓮花 */
+  .lb-row.top1,.lb-row.top2,.lb-row.top3{padding-top:8px;padding-bottom:10px;}
+  .lb-row.top1 .rank::after,.lb-row.top2 .rank::after,.lb-row.top3 .rank::after{
+    content:"";position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);
+    width:23px;height:13px;background:center/contain no-repeat;
+  }
+  .lb-row.top1{
+    background:linear-gradient(90deg,rgba(217,169,79,.32),rgba(217,169,79,.10));
+    border-color:rgba(243,209,137,.75);
+    box-shadow:0 0 18px rgba(217,169,79,.35),inset 0 1px 0 rgba(255,243,196,.4);
+  }
+  /* 第一名佛光：徽章後方放射光芒慢轉＋整列金光掃過 */
+  .lb-row.top1 .rank{
+    background:radial-gradient(circle at 35% 30%,#fff3c4,var(--gold) 72%);color:#3a2405;border-color:transparent;
+    box-shadow:0 0 14px rgba(243,209,137,.85),0 2px 8px rgba(217,169,79,.55);
+  }
+  .lb-row.top1 .rank::before{
+    content:"";position:absolute;inset:-10px;z-index:-1;border-radius:50%;
+    background:repeating-conic-gradient(rgba(243,209,137,.6) 0deg 6deg,transparent 6deg 18deg);
+    -webkit-mask:radial-gradient(circle,transparent 54%,#000 56%,#000 74%,transparent 76%);
+    mask:radial-gradient(circle,transparent 54%,#000 56%,#000 74%,transparent 76%);
+    animation:raysSpin 16s linear infinite;
+  }
+  @keyframes raysSpin{to{transform:rotate(360deg);}}
+  .lb-row.top1 .rank::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath fill='%23f3d189' d='M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z'/%3E%3C/svg%3E");}
+  .lb-row.top1::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 32%,rgba(255,240,190,.24) 50%,transparent 68%);
+    transform:translateX(-130%);animation:sheenSweep 4.6s ease-in-out infinite;
+  }
+  @keyframes sheenSweep{0%,55%{transform:translateX(-130%);}85%,100%{transform:translateX(130%);}}
+  body.playing .lb-row.top1::after{animation-play-state:paused;opacity:0;}
+  .lb-row.top2{background:linear-gradient(90deg,rgba(199,208,224,.18),rgba(199,208,224,.05));border-color:rgba(199,208,224,.45);}
+  .lb-row.top2 .rank{background:radial-gradient(circle at 35% 30%,#f4f7fc,#9aa3b5 75%);color:#232838;border-color:transparent;box-shadow:0 0 10px rgba(199,208,224,.45);}
+  .lb-row.top2 .rank::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath fill='%23c7d0e0' d='M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z'/%3E%3C/svg%3E");}
+  .lb-row.top3{background:linear-gradient(90deg,rgba(201,138,90,.20),rgba(201,138,90,.05));border-color:rgba(201,138,90,.5);}
+  .lb-row.top3 .rank{background:radial-gradient(circle at 35% 30%,#f0c39a,#a96a3f 75%);color:#2e1a0c;border-color:transparent;box-shadow:0 0 10px rgba(201,138,90,.45);}
+  .lb-row.top3 .rank::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath fill='%23d89a62' d='M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z'/%3E%3C/svg%3E");}
   .lb-row .who{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* 修行階位稱號標籤（依分數：凡人／修行者／羅漢／菩薩／成佛） */
+  .tier{
+    flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.1em;line-height:1.5;
+    padding:1px 7px;border-radius:99px;border:1px solid;white-space:nowrap;
+  }
+  .tier-mortal{color:#d3e4c6;background:rgba(120,150,110,.20);border-color:rgba(170,200,150,.45);}
+  .tier-seeker{color:#aee6da;background:rgba(64,160,150,.18);border-color:rgba(120,210,195,.5);}
+  .tier-arhat{color:#f3cda6;background:rgba(201,138,90,.20);border-color:rgba(222,168,116,.55);}
+  .tier-bodhi{color:#e0ccf7;background:rgba(140,110,200,.22);border-color:rgba(188,158,235,.55);}
+  .tier-buddha{
+    color:#3a2405;background:linear-gradient(180deg,#fff3c4,#eab54e);border-color:#f3d189;
+    box-shadow:0 0 11px rgba(233,182,79,.65);
+  }
   .lb-row .meta{flex:0 0 auto;font-size:12px;color:var(--muted);}
-  .lb-row .pts{flex:0 0 auto;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums;}
-  .leaderboard-section .lb-row{padding:5px 9px 5px 6px;font-size:14px;margin-bottom:4px;}
+  .lb-row .pts{flex:0 0 auto;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(96,62,12,.7);}
+  .leaderboard-section .lb-row{padding:5px 9px 5px 7px;font-size:14px;margin-bottom:4px;}
+  .leaderboard-section .lb-row.top1,.leaderboard-section .lb-row.top2,.leaderboard-section .lb-row.top3{padding-top:7px;padding-bottom:9px;}
   .msg-row{
-    padding:8px 10px;border-radius:11px;margin-bottom:5px;font-size:14.5px;line-height:1.5;word-break:break-word;
-    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.05);
+    position:relative;padding:8px 10px 8px 28px;border-radius:11px;margin-bottom:5px;
+    font-size:14.5px;line-height:1.5;word-break:break-word;
+    background:linear-gradient(90deg,rgba(255,248,224,.06),rgba(255,255,255,.02));
+    border:1px solid rgba(243,209,137,.14);
     animation:rowIn .45s cubic-bezier(.22,.9,.36,1) both;
   }
-  .msg-row:nth-child(even){background:rgba(255,255,255,.025);}
+  .msg-row:nth-child(even){background:linear-gradient(90deg,rgba(255,248,224,.035),rgba(255,255,255,.01));}
+  .msg-row::before{
+    content:"";position:absolute;left:8px;top:11px;width:14px;height:10px;opacity:.85;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 32'%3E%3Cpath fill='%23d9a94f' d='M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z'/%3E%3C/svg%3E") center/contain no-repeat;
+  }
   .msg-row .who{font-weight:900;color:var(--gold2);}
+  .msg-row .tier{margin-left:5px;vertical-align:1px;}
   .msg-row .pts{color:var(--muted);font-size:12.5px;font-weight:800;}
   .msg-row .when{color:var(--faint);font-size:12px;}
-  .leaderboard-section .msg-row{font-size:13.5px;padding:7px 9px;margin-bottom:4px;}
+  .leaderboard-section .msg-row{font-size:13.5px;padding:7px 9px 7px 26px;margin-bottom:4px;}
   .lb-empty{
     padding:12px;text-align:center;color:var(--muted);font-size:14.5px;line-height:1.55;
-    background:rgba(10,26,16,.35);border:1px dashed rgba(215,230,200,.4);border-radius:11px;
+    background:rgba(10,26,20,.4);border:1px dashed rgba(217,169,79,.5);border-radius:11px;
   }
 
   /* ===== 彈窗（結算／晉級） ===== */
@@ -595,17 +743,22 @@
   @media (max-width:900px){
     /* 直式裁切偏左：保留大樹樹屋與前景草原，湖泊瀑布在桌面版完整呈現 */
     body::before{background-size:auto 125%;background-position:12% 88%;}
-    :root{--board-w:min(100%,calc((var(--app-h) - 462px) * 1.12));}
+    :root{--board-w:min(100%,calc((var(--app-h) - 470px) * 1.12));}
     .wrap{
       flex-direction:column;gap:8px;max-width:660px;
       padding:8px 8px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     }
     .game-screen{flex:1 1 auto;width:100%;}
     .leaderboard-section{
-      flex:0 0 auto;align-self:center;width:var(--board-w);max-width:100%;
-      overflow:hidden;padding:8px 10px 7px;border-radius:16px;
+      flex:0 0 auto;align-self:center;width:var(--board-w);max-width:100%;border-radius:16px;
     }
-    .leaderboard-section h2{font-size:17px;margin:0;gap:9px;}
+    .lb-scroll{overflow:hidden;padding:9px 10px 8px;}
+    .lb-plaque{font-size:16px;padding:4px 15px 5px;gap:8px;border-radius:10px;letter-spacing:.14em;}
+    .lb-lotus{width:20px;height:13px;}
+    .lb-sub{display:none;}
+    .lb-wheel{width:300px;height:300px;top:-132px;opacity:.14;}
+    .lb-halo{width:260px;height:180px;top:-64px;}
+    .tier{font-size:9.5px;padding:0 5px;}
     .leaderboard-section .lb-cols{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;}
     .leaderboard-section .lb-title{margin:5px 0 4px;font-size:12.5px;}
     .leaderboard-section .lb-row{padding:2.5px 7px 2.5px 4px;font-size:12px;margin-bottom:2.5px;border-radius:8px;gap:6px;}
@@ -619,9 +772,10 @@
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     }
     .leaderboard-section .lb-empty{padding:6px;font-size:12.5px;}
-    h1{font-size:clamp(27px,7.6vw,32px);margin:0;padding:6px 22px 8px;border-radius:15px;}
+    h1.logo{margin:-4px 0 -10px;}
+    .logo-img{height:112px;max-width:66vw;}
     .dev-note{margin:1px 0 0;font-size:11px;}
-    .sub{margin:6px 0 7px;font-size:12.5px;padding:2px 13px;}
+    .sub{margin:4px 0 7px;font-size:11.5px;padding:2px 13px;}
     .hud{gap:6px;margin-bottom:6px;}
     .chip{padding:5px 2px 4px;border-radius:12px;}
     .chip .label{font-size:10px;letter-spacing:.04em;text-indent:.04em;}
@@ -635,9 +789,9 @@
   }
   /* 矮手機：藏副標、排行榜再壓扁，把高度還給棋盤 */
   @media (max-width:900px) and (max-height:720px){
-    :root{--board-w:min(100%,calc((var(--app-h) - 362px) * 1.12));}
+    :root{--board-w:min(100%,calc((var(--app-h) - 404px) * 1.12));}
     .sub{display:none;}
-    h1{font-size:25px;}
+    .logo-img{height:94px;}
     .leaderboard-section .msg-row:nth-child(n+2){display:none;}
     .leaderboard-section .lb-row{padding:2px 7px 2px 4px;}
     .controls{margin-top:8px;min-height:48px;}
@@ -650,11 +804,13 @@
       flex:1 1 auto;min-width:0;min-height:0;overflow:hidden;display:grid;
       grid-template-columns:minmax(176px,1fr) auto;column-gap:14px;align-content:center;
     }
-    .leaderboard-section{
-      flex:0 0 224px;align-self:stretch;width:auto;overflow:hidden;
-      padding:9px 10px 7px;border-radius:16px;
-    }
-    .leaderboard-section h2{font-size:17px;margin:0;gap:9px;}
+    .leaderboard-section{flex:0 0 224px;align-self:stretch;width:auto;border-radius:16px;}
+    .lb-scroll{overflow:hidden;padding:10px 10px 8px;}
+    .lb-plaque{font-size:16px;padding:4px 13px 5px;gap:7px;border-radius:10px;letter-spacing:.12em;}
+    .lb-lotus{width:19px;height:13px;}
+    .lb-sub{display:none;}
+    .lb-wheel{width:270px;height:270px;top:-118px;opacity:.14;}
+    .tier{font-size:9.5px;padding:0 5px;}
     .leaderboard-section .lb-cols{display:block;}
     .leaderboard-section .lb-title{margin:6px 0 4px;font-size:12.5px;}
     .leaderboard-section .lb-row{padding:2.5px 7px 2.5px 4px;font-size:12.5px;margin-bottom:3px;border-radius:8px;gap:6px;}
@@ -667,7 +823,8 @@
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
     }
     .leaderboard-section .lb-empty{padding:6px;font-size:12.5px;}
-    h1{grid-column:1;font-size:27px;text-align:left;margin:0;padding:6px 18px 8px;justify-self:start;}
+    h1.logo{grid-column:1;margin:-4px 0 -8px;justify-self:start;}
+    .logo-img{height:88px;max-width:34vw;}
     .dev-note,.sub{grid-column:1;text-align:left;justify-self:start;}
     .sub{margin-bottom:8px;}
     .hud,.bar{grid-column:1;width:100%;}
@@ -683,13 +840,16 @@
   }
   @media (max-height:500px) and (max-width:559px){
     .dev-note,.sub{display:none;}
-    h1{font-size:24px;}
-    :root{--board-w:min(100%,calc((var(--app-h) - 320px) * 1.12));}
+    .logo-img{height:78px;}
+    :root{--board-w:min(100%,calc((var(--app-h) - 350px) * 1.12));}
     .board{padding-top:34px;max-height:none;}
     button.start{padding:9px 32px;min-height:44px;font-size:18px;}
   }
   @media (prefers-reduced-motion:reduce){
-    button.start::after,.card img.face,.bell.show,.board.double,.chip.warn .val{animation:none;}
+    button.start::after,.card img.face,.bell.show,.board.double,.chip.warn .val,
+    h1.logo,.logo-img,.spark,
+    .lb-wheel,.lb-ring,.lb-halo,.lb-particles i,.lb-row.top1::after,.lb-row.top1 .rank::before{animation:none;}
+    .lb-particles{display:none;}
     body::before,body::after{transition:none;}
     .mole,.bubble,.toast,.double-badge,.ink-badge{transition:none;}
     .hole.up .mole,.hole.hit .mole,.hole.mock .mole,.hole.buddha.hit .mole,
@@ -701,7 +861,10 @@
 <body>
 <div class="wrap">
  <div class="game-screen">
-  <h1>打<span class="red">地鼠</span> 賺功德</h1>
+  <h1 class="logo">
+    <img class="logo-img" src="assets/logo.svg" alt="打地鼠賺功德" draggable="false">
+    <i class="spark s1" aria-hidden="true"></i><i class="spark s2" aria-hidden="true"></i>
+  </h1>
   <p class="sub">敲一下，功德 +1。打太小力，地鼠就跟著你。</p>
 
   <div class="hud">
@@ -721,7 +884,16 @@
  </div>
 
  <section class="leaderboard-section" aria-label="功德排行榜與最新留言">
-  <h2>功德排行榜</h2>
+  <div class="lb-decor" aria-hidden="true">
+    <div class="lb-halo"></div>
+    <svg class="lb-wheel" viewBox="0 0 200 200"><path class="petal" transform="rotate(0.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(22.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(45.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(67.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(90.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(112.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(135.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(157.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(180.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(202.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(225.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(247.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(270.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(292.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(315.0 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><path class="petal" transform="rotate(337.5 100 100)" d="M100 1c5.5 7.5 5.5 14 0 20.5C94.5 15 94.5 8.5 100 1z"/><circle cx="100" cy="100" r="79"/><circle class="dash" cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="17"/><circle class="dash" cx="100" cy="100" r="10"/><g transform="rotate(0 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(45 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(90 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(135 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(180 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(225 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(270 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g><g transform="rotate(315 100 100)"><line x1="100" y1="100" x2="100" y2="34"/><circle class="knob" cx="100" cy="28" r="6"/></g></svg>
+    <div class="lb-ring"></div>
+    <div class="lb-particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="lb-clouds top"></div><div class="lb-clouds bottom"></div>
+  </div>
+  <div class="lb-scroll">
+  <h2 class="lb-plaque"><svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg>功德排行榜<svg class="lb-lotus" viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="M24 3c4.5 6.5 4.5 13.5 0 19-4.5-5.5-4.5-12.5 0-19zM9 9c6.5 2 11 7.5 12 14C14.5 22 10 16.5 9 9zm30 0c-1 7.5-5.5 13-12 14 1-6.5 5.5-12 12-14zM5 21c7 5.5 31 5.5 38 0-3.5 7-34.5 7-38 0z"/></svg></h2>
+  <p class="lb-sub">六道輪迴・功德無量</p>
   <div class="lb-cols">
    <div class="lb-col">
     <div class="lb-title">前 10 名</div>
@@ -731,6 +903,7 @@
     <div class="lb-title">最新留言</div>
     <div class="msg-list"><div class="lb-empty">留言讀取中…</div></div>
    </div>
+  </div>
   </div>
  </section>
 </div>
@@ -1442,6 +1615,19 @@ function emptyBox(box,text){
   box.innerHTML="";
   box.appendChild(makeEl("div","lb-empty",text));
 }
+/* 修行階位：依分數給稱號，輪迴路上走到哪一站 */
+function tierOf(score){
+  var n=Number(score)||0;
+  if(n>=1300) return {label:"成佛",cls:"tier-buddha"};
+  if(n>=700) return {label:"菩薩",cls:"tier-bodhi"};
+  if(n>=300) return {label:"羅漢",cls:"tier-arhat"};
+  if(n>=100) return {label:"修行者",cls:"tier-seeker"};
+  return {label:"凡人",cls:"tier-mortal"};
+}
+function tierTag(score){
+  var t=tierOf(score);
+  return makeEl("span","tier "+t.cls,t.label);
+}
 function renderLeaderboard(lb){
   document.querySelectorAll(".lb-list").forEach(function(box){
     if(!lb.length){ emptyBox(box,"還沒有人上榜，來當第一名！"); return; }
@@ -1451,6 +1637,7 @@ function renderLeaderboard(lb){
       row.style.animationDelay=(i*45)+"ms";                  /* 逐列淡入 */
       row.appendChild(makeEl("span","rank",String(i+1)));
       row.appendChild(escText(makeEl("span","who"),r.name||r.nickname||"無名氏"));
+      row.appendChild(tierTag(r.score));
       row.appendChild(makeEl("span","meta",
         "敲中 "+(Number(r.hits)||0)+"・"+(Number(r.combo!=null?r.combo:r.maxCombo)||0)+" 連擊"));
       row.appendChild(makeEl("span","pts",(Number(r.score)||0)+" 分"));
@@ -1467,6 +1654,7 @@ function renderMessages(msgs){
       var row=makeEl("div","msg-row");
       row.style.animationDelay=(Math.min(i,8)*45)+"ms";
       row.appendChild(escText(makeEl("span","who"),m.name||m.nickname||"無名氏"));
+      row.appendChild(tierTag(m.score));
       row.appendChild(makeEl("span","pts","（"+(Number(m.score)||0)+" 分）"));
       row.appendChild(makeEl("span","when",fmtTime(m.time)?" "+fmtTime(m.time):""));
       row.appendChild(escText(makeEl("div"),m.message));
